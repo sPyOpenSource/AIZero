@@ -36,11 +36,10 @@ public class PID {
             temp = min;
         }
         double output = temp+error*kp-x*kd;
-        if (output>max){
+        if (output>max)
             output=max;
-        } else if(output<min){
+        else if(output<min)
             output = min;
-        }
         return output;
     }
 }

@@ -15,10 +15,10 @@ import java.util.logging.Logger;
  * @author X. Wang
  * @version 1.0
  */
-public class AIBaseOutput implements Runnable
+public abstract class AIBaseOutput implements Runnable
 {
     private final AIBaseMemory mem;
-    protected final double dt = 0.01; // in s
+    private final double dt = 0.01; // in s
     private final String filename;
  
     /**
@@ -78,7 +78,10 @@ public class AIBaseOutput implements Runnable
         });
         while(true){
             //Send("outgoingMessages2Network:networkClients");
+            Thread();
             AIBaseLogic.Wait(dt);
         }
     }
+    
+    abstract protected void Thread();
 }

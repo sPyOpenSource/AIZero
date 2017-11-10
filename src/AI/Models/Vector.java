@@ -1,5 +1,7 @@
 package AI.Models;
 
+import java.util.Objects;
+
 /**
  *
  * @author X. Wang
@@ -12,4 +14,12 @@ public class Vector<T> {
         this.y = y;
         this.z = z;
     }    
+    public void setValues(T x, T y, T z){
+        this.x = x;
+        this.y = y;
+        this.z = z;
+    }
+    public boolean Compare(Vector<T> vector){
+        return Objects.equals(vector.x, x) && Objects.equals(vector.y, y) && Objects.equals(vector.z, z);
+    }
 }

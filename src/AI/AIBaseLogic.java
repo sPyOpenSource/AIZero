@@ -13,12 +13,12 @@ import java.util.logging.Logger;
  * @author X. Wang 
  * @version 1.0
  */
-public class AIBaseLogic implements Runnable
+public abstract class AIBaseLogic implements Runnable
 {
     // instance variables
     protected final AIBaseMemory mem;
     private final Random random = new Random();
-    protected final double dt = 0.02; // in s
+    private final double dt = 0.02; // in s
     private final double percentage = 0.5;
         
     /**
@@ -56,11 +56,11 @@ public class AIBaseLogic implements Runnable
             Fuzzy(info);
             Info response = Induction(info);
             if (response!=null){
-                mem.addInfo(response, "outgoingMessages2Web");
+                mem.addInfo(response, "outgoingMessages");
             } else {
                 String message = Dream();
                 if(message!=null)
-                    mem.addInfo(new Info(message), "outgoingMessages2Web");
+                    mem.addInfo(new Info(message), "outgoingMessages");
             }
         }   
     }
@@ -114,21 +114,15 @@ public class AIBaseLogic implements Runnable
             mem.SaveShort(messages.get(Wish(s)).getPayload(),Wish(l));
     	}
     }
-    
-    private void Clean(String key){
-        List<Info> list = mem.search(key);
-        for(int i=list.size()-1;i>=0;i--){
-            if(!list.get(i).isOnline())
-                list.remove(i);
-        }
-    }
 
     @Override
     public void run() {
         while(true){
             //ProcessMessages();
-            //Clean("networkClients");
+            Thread();
             Wait(dt);
         }
     }
+    
+    abstract protected void Thread();
 }

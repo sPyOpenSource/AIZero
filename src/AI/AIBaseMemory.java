@@ -136,8 +136,8 @@ public class AIBaseMemory
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
         String[] info = new String(inPacket.getData()).split(";");
-        if("start".equals(info[0]))
-            addInfo(new Info(new Computer(inPacket.getSocketAddress(), socket)), "networkClients");
+        if("subscribe".equals(info[0]))
+            addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
         else
             addInfo(new Info(info[0]), "incomingMessages");
     } 
@@ -147,11 +147,11 @@ public class AIBaseMemory
     }
     
     public void AddWebsocketClient(){
-        addInfo(new Info(new Computer(server.WaitOnConnection())), "webClients");
+        addInfo(new Info(new Computer(server.WaitOnConnection())), "networkClients");
     }
     
     public void ReceiveFromWebsocket(){
-        List<Info> list = search("webClients");
+        List<Info> list = search("networkClients");
         for(int i=list.size()-1;i>=0;i--){
             if(!list.get(i).isOnline()){
                 list.remove(i);

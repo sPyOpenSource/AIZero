@@ -31,8 +31,8 @@ public class KalmanFilter
         Q = new Mat(3, 3, CvType.CV_64F);
         Q.put(0, 0, 
         	  pow(dt, 4) / 4, pow(dt, 3) / 2, 0,
-              pow(dt, 3) / 2, pow(dt, 2) / 1, 0,
-              0,              0,              Qbias*2/pow(processNoiseStdev,2)
+                  pow(dt, 3) / 2, pow(dt, 2) / 1, 0,
+                  0,              0,              Qbias*2/pow(processNoiseStdev,2)
              );
         Q = Q.mul(Mat.ones(3,3,CvType.CV_64F), pow(processNoiseStdev,2)/2);
         K = new Mat();

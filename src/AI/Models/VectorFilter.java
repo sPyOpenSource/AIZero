@@ -36,11 +36,7 @@ public class VectorFilter extends Vector<KalmanFilter>{
     }
     public VectorMat Filter(Vector3D vector, Vector3D gyr){
         vectorU = vector.getUnitVector();
-        vectorV = new Vector3D(
-                vectorU.y*gyr.z-vectorU.z*gyr.y,
-                vectorU.z*gyr.x-vectorU.x*gyr.z,
-                vectorU.x*gyr.y-vectorU.y*gyr.x
-        );
+        vectorV = vectorU.cross(gyr);
         Mat X = new Mat(2, 1, CvType.CV_64F);
 	X.put(0, 0, vectorU.x, vectorV.x);
 	Mat Y = new Mat(2, 1, CvType.CV_64F);

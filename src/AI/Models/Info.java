@@ -10,24 +10,21 @@ public class Info {
     private final String name;
     private final Mat image;
     private final Computer computer;
-    private final double dt;
+    private final long t = System.currentTimeMillis();
     public Info(String name){
         this.name = name;
         image = null;
         computer = null;
-        dt = 0;
     }
-    public Info(Mat image, double dt){
+    public Info(Mat image){
         this.image = image;
         name = null;
         computer = null;
-        this.dt = dt;
     }
     public Info(Computer computer){
         this.computer = computer;
         name = null;
         image = null;
-        dt = 0;
     }
     public String getPayload(){
         return name;
@@ -36,16 +33,14 @@ public class Info {
         return image;
     }
     public boolean isOnline(){
-        if (computer!=null){
+        if (computer!=null)
             return computer.isOnline();
-        }
         return false;
     }
     public boolean isStart(){
-        if (computer!=null){
+        if (computer!=null)
             return computer.isStart();
-        }
-        return false;
+        return true;
     }
     public void send(Info info){
         if(computer!=null)
@@ -54,10 +49,9 @@ public class Info {
     public String Receive(){
         if(computer!=null)
             return computer.getInput();
-        else
-            return null;
+        return null;
     }
-    public double getTime(){
-        return dt;
+    public long getTime(){
+        return t;
     }
 }

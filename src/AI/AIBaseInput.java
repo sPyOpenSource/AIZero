@@ -33,11 +33,11 @@ public abstract class AIBaseInput implements Runnable
     	this.mem = mem;
     }
     
-    protected void getImageFromWebcam(VideoCapture cap, String images){
+    protected void getImageFromWebcam(VideoCapture cap, String name){
         Mat image = new Mat();
         cap.read(image);
         if(!image.empty()){
-            mem.addInfo(new Info(image,0),images);
+            mem.addInfo(new Info(image),name);
         }
     }
     
@@ -89,8 +89,8 @@ public abstract class AIBaseInput implements Runnable
             }
         };
         //t6.start();
-        runThread();
+        Thread();
     }
     
-    abstract void runThread();
+    abstract protected void Thread();
 }
