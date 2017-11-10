@@ -2,16 +2,11 @@ package test;
 
 import AI.AIBaseMemory;
 import AI.Models.Vector3D;
-import AI.Models.VectorFilter;
-import AI.Models.VectorMat;
 import AI.Models.Info;
 import AI.Models.Computer;
-import AI.util.KalmanFilter;
 import AI.util.PID;
 import junit.framework.TestCase;
 import org.junit.Test;
-import org.opencv.core.CvType;
-import org.opencv.core.Mat;
 import java.net.Socket;
 
 
