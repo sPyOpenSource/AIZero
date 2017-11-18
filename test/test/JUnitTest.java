@@ -15,57 +15,49 @@ import java.net.Socket;
  * @author X. Wang
  */
 public class JUnitTest extends TestCase{
-    private final AIBaseMemory memory;
-    private final Vector3D vector;
-    private final PID pid;
-    private final Info info;
-    private final Computer computer;
+    private final static AIBaseMemory MEMORY = new AIBaseMemory();
     
     public JUnitTest(){
         System.load("/home/spy/Downloads/Source/C/opencv/build/lib/libopencv_java320.so");
-        memory = new AIBaseMemory();
-        vector = new Vector3D(1.0,1.0,1.0);
-        pid = new PID(1,1,1);
-        info = new Info("test");
-        computer = new Computer(new Socket());
     }
 
     @Test
     public void testIncomingMessages(){
         System.out.println("* JUnitTest: memoryTestIncomingMessages()");
-        memory.addInfo(new Info("configure:test"),"incomingMessages");
-        assertEquals("configure:test",memory.dequeFirst("incomingMessages").getPayload());
+        MEMORY.addInfo(new Info("configure:test"),"incomingMessages");
+        assertEquals("configure:test",MEMORY.dequeFirst("incomingMessages").getPayload());
     }
     
     @Test
     public void testOutgoingMessages2ArduinoDequeLast(){
         System.out.println("* JUnitTest: memoryTestOutgoingMessages2ArduinoDequeLast()");
-        memory.addInfo(new Info("test1"), "outgoingMessages2Arduino");
-        assertEquals("test1",memory.dequeLast("outgoingMessages2Arduino").getPayload());
+        MEMORY.addInfo(new Info("test1"), "outgoingMessages2Arduino");
+        assertEquals("test1",MEMORY.dequeLast("outgoingMessages2Arduino").getPayload());
     }
     
     @Test
     public void testConfiguresGetLast(){
         System.out.println("* JUnitTest: memoryTestConfiguresGetLast()");
-        memory.addInfo(new Info("test2"), "configures");
-        assertEquals("test2",memory.dequeLast("configures").getPayload());
+        MEMORY.addInfo(new Info("test2"), "configures");
+        assertEquals("test2",MEMORY.dequeLast("configures").getPayload());
     }
     
     @Test
     public void testEmotions(){
         System.out.println("* JUnitTest: testEmotions()");
-        memory.setEmotions(0, 0);
-        assertEquals(memory.getEmotions(0),0.0);
+        MEMORY.setEmotions(0, 0);
+        assertEquals(MEMORY.getEmotions(0),0.0);
     }
     
     @Test
     public void testLogpath(){
         System.out.println("* JUnitTest: testLogpath()");
-        assertEquals(memory.getLogPath(),"log.txt");
+        assertEquals(MEMORY.getLogPath(),"log.txt");
     }
     
     @Test
     public void testVector3D(){
+        Vector3D vector = new Vector3D(1.0,1.0,1.0);
         System.out.println("* JUnitTest: testVector3D()");
         assertEquals(vector.Dot(vector), 3.0);
         assertEquals(vector.cross(vector).Compare(new Vector3D(0.0,0.0,0.0)), true);
@@ -77,6 +69,7 @@ public class JUnitTest extends TestCase{
     
     @Test
     public void testPID(){
+        PID pid = new PID(1,1,1);
         System.out.println("* JUnitTest: testPID()");
         double y = pid.Compute(1, 1, 1);
         assertEquals(y, -3.0);
@@ -98,6 +91,7 @@ public class JUnitTest extends TestCase{
     
     @Test
     public void testInfo(){
+        Info info = new Info("test");
         System.out.println("* JUnitTest: testInfo()");
         assertEquals(info.getPayload(), "test");
         assertEquals(info.isOnline(), false);
@@ -105,11 +99,12 @@ public class JUnitTest extends TestCase{
     
     @Test
     public void testComputer(){
+        Computer COMPUTER = new Computer(new Socket());
         System.out.println("* JUnitTest: testComputer()");
-        assertEquals(computer.isOnline(), false);
-        assertEquals(computer.isStart(), false);
-        String test = computer.getInput();
+        assertEquals(COMPUTER.isOnline(), false);
+        assertEquals(COMPUTER.isStart(), false);
+        String test = COMPUTER.getInput();
         assertEquals(test, null);
-        assertEquals(computer.isStart(), true);
+        assertEquals(COMPUTER.isStart(), true);
     }
 }

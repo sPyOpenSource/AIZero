@@ -54,7 +54,8 @@ public class Computer {
         client = null;
         socket = null;
         try {
-            in = webSocket.getInputStream();
+            if (webSocket.isConnected())
+                in = webSocket.getInputStream();
         } catch (IOException ex) {
             Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
         }

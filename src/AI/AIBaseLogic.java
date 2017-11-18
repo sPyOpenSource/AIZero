@@ -54,20 +54,17 @@ public abstract class AIBaseLogic implements Runnable
             mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);
             Info response = Induction(info);
-            if (response!=null){
+            if (response==null)         
+                response = Dream();
+            if(response!=null)
                 mem.addInfo(response, "outgoingMessages");
-            } else {
-                String message = Dream();
-                if(message!=null)
-                    mem.addInfo(new Info(message), "outgoingMessages");
-            }
+            Messages(info);
         }   
     }
 
     private Info Induction(Info info)
     {
-    	String key = info.getPayload();
-        List<Info> messages = mem.search(key);
+        List<Info> messages = mem.search(info.getPayload());
         int s = messages.size();
         if(s>0)
             return messages.get(Wish(s));
@@ -82,17 +79,18 @@ public abstract class AIBaseLogic implements Runnable
     	for (int i = 0; i < l; i++)
     	{
             if (info.getPayload().equals(mem.GetShortMemory(i)))
-            {
                 p=p+1.0/l;
-            }
     	}
     	if(p>percentage)
             mem.addInfo(info, "longterm");
     }
     
-    private String Dream()
+    private Info Dream()
     {
-    	return mem.GetShortMemory(Wish(mem.getShortLength()));
+    	String info = mem.GetShortMemory(Wish(mem.getShortLength()));
+        if (info==null)
+            return null;
+        return new Info(info);
     }
     
     private int Wish(int length)
@@ -105,23 +103,22 @@ public abstract class AIBaseLogic implements Runnable
         int l = mem.getShortLength();
         List<Info> messages = mem.search("longterm");
         int s = messages.size();
-        if(s==0){
-            return;
-        }
-    	for (int j = 0; j < l/2; j++)
-    	{
-            mem.SaveShort(messages.get(Wish(s)).getPayload(),Wish(l));
-    	}
+        if(s!=0) {
+            for (int j = 0; j < l/2; j++)
+                mem.SaveShort(messages.get(Wish(s)).getPayload(),Wish(l));
+        }    	
     }
 
     @Override
     public void run() {
         while(true){
-            //ProcessMessages();
+            ProcessMessages();
             Thread();
             Wait(dt);
         }
     }
     
     abstract protected void Thread();
+    
+    abstract protected void Messages(Info info);
 }

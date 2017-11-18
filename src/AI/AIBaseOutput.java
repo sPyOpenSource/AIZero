@@ -17,7 +17,7 @@ import java.util.logging.Logger;
  */
 public abstract class AIBaseOutput implements Runnable
 {
-    private final AIBaseMemory mem;
+    protected final AIBaseMemory mem;
     private final double dt = 0.01; // in s
     private final String filename;
  
@@ -31,18 +31,14 @@ public abstract class AIBaseOutput implements Runnable
         filename = String.format("/home/spy/AI/%s.txt", LocalDateTime.now());
     }
     
-    /*private void Send(String message){
-        String[] temp = message.split(":");
-        Info info = mem.dequeFirst(temp[0]);
+    private void Send(){
+        Info info = mem.dequeFirst("outgoingMessages");
         if(info==null)
             return;
-        if(temp.length==2){
-            mem.Send(info);
-            mem.search(temp[1]).stream().forEach((session) -> {
-                session.send(info);
-            });                
-        }
-    }*/
+        mem.search("networkClients").stream().forEach((session) -> {
+            session.send(info);
+        });                
+    }
     
     private void SaveMemory(){
         try {
@@ -77,7 +73,7 @@ public abstract class AIBaseOutput implements Runnable
             }
         });
         while(true){
-            //Send("outgoingMessages2Network:networkClients");
+            Send();
             Thread();
             AIBaseLogic.Wait(dt);
         }

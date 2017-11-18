@@ -72,7 +72,7 @@ public abstract class AIBaseInput implements Runnable
                     mem.ReceiveFromNetwork(BUFFER_SIZE);
             }
         };
-        //t3.start();
+        ReceiveFromNetwork.start();
         Thread AddWebsocketClient = new Thread(){
             @Override
             public void run(){
@@ -80,7 +80,7 @@ public abstract class AIBaseInput implements Runnable
                     mem.AddWebsocketClient();
             }
         };
-        //t5.start();
+        AddWebsocketClient.start();
         Thread ReceiveFromWebsocket = new Thread(){
             @Override
             public void run(){
@@ -88,7 +88,7 @@ public abstract class AIBaseInput implements Runnable
                     mem.ReceiveFromWebsocket();
             }
         };
-        //t6.start();
+        ReceiveFromWebsocket.start();
         Thread();
     }
     

@@ -107,10 +107,9 @@ public class AIBaseMemory
     
     public List<Info> search(String key)
     {
-        if (dict.containsKey(key))
+        if (dict.containsKey(key)){
             return dict.get(key);
-        else
-        {
+        } else {
             List<Info> temp = new ArrayList<>();
             dict.put(key,temp);
             return temp;
@@ -118,9 +117,8 @@ public class AIBaseMemory
     }
     
     public void removeAll(String key){
-        if (dict.containsKey(key)){
+        if (dict.containsKey(key))
             dict.get(key).clear();
-        }
     }
     
     public Enumeration<String> getKeys(){
@@ -135,12 +133,12 @@ public class AIBaseMemory
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        String[] info = new String(inPacket.getData()).split(";");
+        String[] info = new String(buffer,0,inPacket.getLength()).split(";");
         if("subscribe".equals(info[0]))
             addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
         else
             addInfo(new Info(info[0]), "incomingMessages");
-    } 
+    }
     
     public String getLogPath(){
         return LOG;
@@ -158,8 +156,7 @@ public class AIBaseMemory
             } else {
                 if(!list.get(i).isStart()){
                     final Info info = list.get(i);
-                    Thread thread;
-                    thread = new Thread(){
+                    Thread thread = new Thread(){
                         @Override
                         public void run(){
                             while(info.isOnline())
