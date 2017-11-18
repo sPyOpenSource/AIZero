@@ -113,6 +113,7 @@ public abstract class AIBaseLogic implements Runnable
     public void run() {
         while(true){
             ProcessMessages();
+            mem.CleanClients();
             Thread();
             Wait(dt);
         }

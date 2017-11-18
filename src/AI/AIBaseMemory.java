@@ -28,7 +28,7 @@ public class AIBaseMemory
     private final double[] emotions;
     private final ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
-    private final static String LOG = "log.txt";
+    private final static String LOG = "/home/spy/AI/log.txt";
     private final WebsocketServer server;
     
     /**
@@ -145,27 +145,23 @@ public class AIBaseMemory
     }
     
     public void AddWebsocketClient(){
-        addInfo(new Info(new Computer(server.WaitOnConnection())), "networkClients");
+        final Info info = new Info(new Computer(server.WaitOnConnection()));
+        addInfo(info, "networkClients");
+        Thread thread = new Thread(){
+            @Override
+            public void run(){
+                while(info.isOnline())
+                    addInfo(new Info(info.Receive()), "incomingMessages");
+            }
+        };
+        thread.start();
     }
     
-    public void ReceiveFromWebsocket(){
+    public void CleanClients(){
         List<Info> list = search("networkClients");
         for(int i=list.size()-1;i>=0;i--){
-            if(!list.get(i).isOnline()){
+            if(!list.get(i).isOnline())
                 list.remove(i);
-            } else {
-                if(!list.get(i).isStart()){
-                    final Info info = list.get(i);
-                    Thread thread = new Thread(){
-                        @Override
-                        public void run(){
-                            while(info.isOnline())
-                                addInfo(new Info(info.Receive()), "incomingMessages");
-                        }
-                    };
-                    thread.start();
-                }
-            }
         }
     }
 }

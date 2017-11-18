@@ -52,7 +52,7 @@ public class JUnitTest extends TestCase{
     @Test
     public void testLogpath(){
         System.out.println("* JUnitTest: testLogpath()");
-        assertEquals(MEMORY.getLogPath(),"log.txt");
+        assertEquals(MEMORY.getLogPath(),"/home/spy/AI/log.txt");
     }
     
     @Test
@@ -102,9 +102,7 @@ public class JUnitTest extends TestCase{
         Computer COMPUTER = new Computer(new Socket());
         System.out.println("* JUnitTest: testComputer()");
         assertEquals(COMPUTER.isOnline(), false);
-        assertEquals(COMPUTER.isStart(), false);
         String test = COMPUTER.getInput();
         assertEquals(test, null);
-        assertEquals(COMPUTER.isStart(), true);
     }
 }

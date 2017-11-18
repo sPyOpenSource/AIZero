@@ -27,11 +27,11 @@ import org.opencv.core.CvType;
 public class VectorFilter extends Vector<KalmanFilter>{
     public Vector3D vectorV;
     public Vector3D vectorU;
-    public VectorFilter(double processNoiseStdev, double Rx, double Rv, double Qbias, double dt){
+    public VectorFilter(double Qx, double Qv, double Rx, double Rv, double dt){
         super(
-                new KalmanFilter(processNoiseStdev, Rx, Rv, Qbias, dt),
-                new KalmanFilter(processNoiseStdev, Rx, Rv, Qbias, dt),
-                new KalmanFilter(processNoiseStdev, Rx, Rv, Qbias, dt)
+                new KalmanFilter(Qx, Qv, Rx, Rv, dt),
+                new KalmanFilter(Qx, Qv, Rx, Rv, dt),
+                new KalmanFilter(Qx, Qv, Rx, Rv, dt)
         );
     }
     public VectorMat Filter(Vector3D vector, Vector3D gyr){
@@ -49,10 +49,11 @@ public class VectorFilter extends Vector<KalmanFilter>{
                 z.Filter(Z)
         );
     }
-    public void init(Vector3D vector){
+    public void init(Vector3D vector, Vector3D gyro){
         vectorU = vector.getUnitVector();
-        x.init(vectorU.x, 0);
-        y.init(vectorU.y, 0);
-        z.init(vectorU.z, 0);
+        vectorV = vectorU.cross(gyro);
+        x.init(vectorU.x, vectorV.x);
+        y.init(vectorU.y, vectorV.y);
+        z.init(vectorU.z, vectorV.z);
     }
 }

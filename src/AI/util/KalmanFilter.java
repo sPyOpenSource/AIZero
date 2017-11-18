@@ -7,40 +7,33 @@ package AI.util;
  * @version 1.0
  */
 
-import static java.lang.Math.pow;
 import static org.opencv.core.Core.gemm;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 
 public class KalmanFilter
 {
-    private final Mat H,R,F,G,P,K;
+    private final Mat H,R,F,P,K;
     private Mat Q,X;
     
-    public KalmanFilter(double processNoiseStdev, double Rx, double Rv, double Qbias, double dt)
+    public KalmanFilter(double Qx, double Qv, double Rx, double Rv, double dt)
     {
-        P = Mat.zeros(3,3,CvType.CV_64F);
-        H = new Mat(2,3,CvType.CV_64F);
-        H.put(0, 0, 1d, 0, 0, 0, 1, 0);
+        P = Mat.zeros(2, 2, CvType.CV_64F);
+        H = new Mat(2, 2, CvType.CV_64F);
+        H.put(0, 0, 1d, 0d, 0d, 1d);
         R = new Mat(2, 2, CvType.CV_64F);
-        R.put(0, 0, Rx, 0, 0, Rv);
-        F = new Mat(3, 3, CvType.CV_64F);
-        F.put(0, 0, 1d, dt, -dt, 0, 1, -1, 0, 0, 1);
-        G = new Mat(1, 2, CvType.CV_64F);
-        G.put(0, 0, pow(dt,2)/2, dt);
-        Q = new Mat(3, 3, CvType.CV_64F);
-        Q.put(0, 0, 
-        	  pow(dt, 4) / 4, pow(dt, 3) / 2, 0,
-                  pow(dt, 3) / 2, pow(dt, 2) / 1, 0,
-                  0,              0,              Qbias*2/pow(processNoiseStdev,2)
-             );
-        Q = Q.mul(Mat.ones(3,3,CvType.CV_64F), pow(processNoiseStdev,2)/2);
+        R.put(0, 0, Rx, 0d, 0d, Rv);
+        F = new Mat(2, 2, CvType.CV_64F);
+        F.put(0, 0, 1d, dt, 0d, 1d);
+        Q = new Mat(2, 2, CvType.CV_64F);
+        Q.put(0, 0, Qx, 0d, 0d, Qv);
+        Q = Q.mul(Mat.ones(2, 2, CvType.CV_64F), dt);
         K = new Mat();
     }
     
     public void init(double x, double v){
-        X = new Mat(3, 1, CvType.CV_64F);
-        X.put(0, 0, x, v, 0);
+        X = new Mat(2, 1, CvType.CV_64F);
+        X.put(0, 0, x, v);
     }
     
     public Mat Filter(Mat Z)

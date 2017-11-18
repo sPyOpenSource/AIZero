@@ -81,14 +81,6 @@ public abstract class AIBaseInput implements Runnable
             }
         };
         AddWebsocketClient.start();
-        Thread ReceiveFromWebsocket = new Thread(){
-            @Override
-            public void run(){
-                while(true)
-                    mem.ReceiveFromWebsocket();
-            }
-        };
-        ReceiveFromWebsocket.start();
         Thread();
     }
     

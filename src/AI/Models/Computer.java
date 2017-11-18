@@ -37,7 +37,6 @@ public class Computer {
     private DatagramSocket socket;
     private final Socket webSocket;
     private InputStream in;
-    private boolean start = false;
     public Computer(SocketAddress client){
         try {
             socket = new DatagramSocket();
@@ -47,7 +46,6 @@ public class Computer {
         this.client = client;
         webSocket = null;
         in = null;
-        start = true;
     }
     public Computer(Socket webSocket){
         this.webSocket = webSocket;
@@ -98,11 +96,7 @@ public class Computer {
             }
         }
     }
-    public boolean isStart(){
-        return start;
-    }
     public String getInput(){
-        start = true;
         if(in==null)
             return null;
         try {

@@ -37,11 +37,6 @@ public class Info {
             return computer.isOnline();
         return false;
     }
-    public boolean isStart(){
-        if (computer!=null)
-            return computer.isStart();
-        return true;
-    }
     public void send(Info info){
         if(computer!=null)
             computer.send(info);
