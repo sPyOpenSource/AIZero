@@ -1,12 +1,13 @@
 package AI.Models;
 
+import java.io.Serializable;
 import org.opencv.core.Mat;
 
 /**
  *
  * @author X. Wang
  */
-public class Info {
+public class Info implements Serializable{
     private final String name;
     private final Mat image;
     private final Computer computer;

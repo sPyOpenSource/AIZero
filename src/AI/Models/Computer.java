@@ -40,6 +40,7 @@ public class Computer {
     public Computer(SocketAddress client){
         try {
             socket = new DatagramSocket();
+            socket.connect(client);
         } catch (SocketException ex) {
             Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -59,21 +60,15 @@ public class Computer {
         }
     }
     public boolean isOnline(){
-        if(webSocket!=null){
+        if(webSocket!=null)
             return webSocket.isConnected();
-        } else if(client!=null&&socket!=null){
-            try {
-                socket.bind(client);
-                return true;
-            } catch (SocketException ex) {
-                Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
-            }
-        }
+        else if(client!=null&&socket!=null)
+            return true;
         return false;
     }
     public void send(Info info){
-        if(webSocket!=null){
-            if(webSocket.isConnected()){
+        if (isOnline()){
+            if(webSocket!=null){
                 try {
                     OutputStream out = webSocket.getOutputStream();
                     byte[] response = info.getPayload().getBytes("UTF-8");
@@ -85,14 +80,15 @@ public class Computer {
                 } catch (IOException ex) {
                     Logger.getLogger(WebsocketServer.class.getName()).log(Level.SEVERE, null, ex);
                 }
-            }
-        } else if(client!=null&&socket!=null){
-            byte[] outMessage = info.getPayload().getBytes();
-            DatagramPacket outPacket = new DatagramPacket(outMessage, outMessage.length, client);
-            try {
-                socket.send(outPacket);
-            } catch (IOException ex) {
-                Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
+            } else {
+                byte[] outMessage = info.getPayload().getBytes();
+                DatagramPacket outPacket = new DatagramPacket(outMessage, outMessage.length, client);
+                try {
+                    socket.send(outPacket);
+                } catch (IOException ex) {
+                    Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
+                    socket = null;
+                }
             }
         }
     }

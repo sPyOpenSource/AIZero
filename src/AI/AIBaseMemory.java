@@ -3,7 +3,12 @@ package AI;
 import AI.Models.Computer;
 import AI.Models.Info;
 import AI.Models.WebsocketServer;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.SocketException;
@@ -26,7 +31,7 @@ public class AIBaseMemory
     // instance variables
     private final String[] shortterm;
     private final double[] emotions;
-    private final ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
     private final static String LOG = "/home/spy/AI/log.txt";
     private final WebsocketServer server;
@@ -56,8 +61,7 @@ public class AIBaseMemory
     {
         if (shortterm.length>j&&j>0)
             return shortterm[j];
-        else
-            return null;
+        return null;
     }
     
     public int getShortLength()
@@ -74,8 +78,7 @@ public class AIBaseMemory
         List<Info> messages = search(key);
         if (messages.size()>0)
             return messages.remove(0);
-        else 
-            return null;
+        return null;
     }
     
     public Info dequeLast(String key){
@@ -83,8 +86,7 @@ public class AIBaseMemory
         int length = messages.size();
         if (length>0)
             return messages.remove(length-1);
-        else
-            return null; 
+        return null; 
     }
     
     public Info getLast(String key){
@@ -92,8 +94,7 @@ public class AIBaseMemory
         int length = messages.size();
         if (length>0)
             return messages.get(length-1);
-        else 
-            return null;
+        return null;
     }
 
     public void setEmotions(int j, double y)
@@ -133,11 +134,11 @@ public class AIBaseMemory
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        String[] info = new String(buffer,0,inPacket.getLength()).split(";");
-        if("subscribe".equals(info[0]))
+        String info = new String(buffer,0,inPacket.getLength());
+        if("subscribe".equals(info))
             addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
         else
-            addInfo(new Info(info[0]), "incomingMessages");
+            addInfo(new Info(info), "incomingMessages");
     }
     
     public String getLogPath(){
@@ -162,6 +163,22 @@ public class AIBaseMemory
         for(int i=list.size()-1;i>=0;i--){
             if(!list.get(i).isOnline())
                 list.remove(i);
+        }
+    }
+    
+    public void Save(String file){
+        try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file+".dict")))){
+            memory.writeObject(dict);
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    
+    public void Import(String file){
+        try (ObjectInputStream memory = new ObjectInputStream(new FileInputStream(new File(file+".dict")))){
+            dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
+        } catch (IOException | ClassNotFoundException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
 }

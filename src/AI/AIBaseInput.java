@@ -36,27 +36,20 @@ public abstract class AIBaseInput implements Runnable
     protected void getImageFromWebcam(VideoCapture cap, String name){
         Mat image = new Mat();
         cap.read(image);
-        if(!image.empty()){
+        if(!image.empty())
             mem.addInfo(new Info(image),name);
-        }
     }
     
     private void ImportMemory(){
         try {
-            BufferedReader memory = null;
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath()))) {
-                String filename;
-                while((filename=log.readLine())!=null){
-                    memory = new BufferedReader(new FileReader(filename));               
-                }
-            }
-            if(memory!=null){
+            String memory = null;
+            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath()))){
                 String line;
-                while((line=memory.readLine())!=null){
-                    String[] pair = line.split(",");
-                    mem.addInfo(new Info(pair[1]), pair[0]);
-                } 
-            }        
+                while((line=log.readLine())!=null)
+                    memory = line;
+            }
+            if(memory!=null)
+                mem.Import(memory);     
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
         }

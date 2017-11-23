@@ -51,13 +51,13 @@ public abstract class AIBaseLogic implements Runnable
             Info info = mem.dequeFirst("incomingMessages");
             if(info==null)
                 break;
-            mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
+            /*mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);
             Info response = Induction(info);
             if (response==null)         
                 response = Dream();
             if(response!=null)
-                mem.addInfo(response, "outgoingMessages");
+                mem.addInfo(response, "outgoingMessages");*/
             Messages(info);
         }   
     }
@@ -68,8 +68,7 @@ public abstract class AIBaseLogic implements Runnable
         int s = messages.size();
         if(s>0)
             return messages.get(Wish(s));
-        else
-            return null;
+        return null;
     }
     
     private void Fuzzy(Info info)

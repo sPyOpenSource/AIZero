@@ -28,7 +28,7 @@ public abstract class AIBaseOutput implements Runnable
     public AIBaseOutput(AIBaseMemory mem)
     {
 	this.mem = mem;
-        filename = String.format("/home/spy/AI/%s.txt", LocalDateTime.now());
+        filename = String.format("/home/spy/AI/%s", LocalDateTime.now());
     }
     
     private void Send(){
@@ -45,8 +45,9 @@ public abstract class AIBaseOutput implements Runnable
             try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath(),true))) {
                 log.write(filename+"\n");
             }
+            mem.Save(filename);
             Enumeration<String> keys = mem.getKeys();           
-            try (BufferedWriter memory = new BufferedWriter(new FileWriter(filename))) {
+            try (BufferedWriter memory = new BufferedWriter(new FileWriter(filename+".txt"))) {
                 while(keys.hasMoreElements()){
                     String key = (String) keys.nextElement();
                     Info value;
