@@ -1,3 +1,8 @@
+v1.4 XW 03-12-2017
+fixed: websocket after disconnected bug
+added: a self reasoning thread inside the logic module
+added: the input is connected with the output
+
 v1.3 XW 23-11-2017
 added: binary memory file
 

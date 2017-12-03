@@ -37,10 +37,13 @@ public class Computer {
     private DatagramSocket socket;
     private final Socket webSocket;
     private InputStream in;
+    private boolean isOnline = false;
+    private static final int BUFFER_SIZE = 131;
     public Computer(SocketAddress client){
         try {
             socket = new DatagramSocket();
             socket.connect(client);
+            isOnline = true;
         } catch (SocketException ex) {
             Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -53,22 +56,18 @@ public class Computer {
         client = null;
         socket = null;
         try {
-            if (webSocket.isConnected())
-                in = webSocket.getInputStream();
+            in = webSocket.getInputStream();
+            isOnline = true;
         } catch (IOException ex) {
             Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
     public boolean isOnline(){
-        if(webSocket!=null)
-            return webSocket.isConnected();
-        else if(client!=null&&socket!=null)
-            return true;
-        return false;
+        return isOnline;
     }
     public void send(Info info){
         if (isOnline()){
-            if(webSocket!=null){
+            if(socket==null){
                 try {
                     OutputStream out = webSocket.getOutputStream();
                     byte[] response = info.getPayload().getBytes("UTF-8");
@@ -79,6 +78,7 @@ public class Computer {
                     out.write(response, 0, response.length);
                 } catch (IOException ex) {
                     Logger.getLogger(WebsocketServer.class.getName()).log(Level.SEVERE, null, ex);
+                    isOnline = false;
                 }
             } else {
                 byte[] outMessage = info.getPayload().getBytes();
@@ -87,25 +87,30 @@ public class Computer {
                     socket.send(outPacket);
                 } catch (IOException ex) {
                     Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
-                    socket = null;
+                    isOnline = false;
                 }
             }
         }
     }
     public String getInput(){
-        if(in==null)
-            return null;
-        try {
-            byte[] buffer = new byte[50];
-            in.read(buffer, 0, 50);
-            byte[] key = Arrays.copyOfRange(buffer, 2, 6);
-            int length = (buffer[1] & 0xff) - 128;
-            byte[] decode = new byte[length];
-            for(int i = 0; i < length; i++)
-                decode[i] = (byte)(buffer[i + 6] ^ key[i & 0x3]);
-            return new String(decode);
-        } catch (IOException ex) {
-            Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
+        if(in!=null){
+            try {
+                byte[] buffer = new byte[BUFFER_SIZE];
+                in.read(buffer, 0, BUFFER_SIZE);
+                if (buffer[0]==-127){
+                    byte[] key = Arrays.copyOfRange(buffer, 2, 6);
+                    int length = (buffer[1] & 0xff) - 128;
+                    byte[] decode = new byte[length];
+                    for(int i = 0; i < length; i++)
+                        decode[i] = (byte)(buffer[i + 6] ^ key[i & 0x3]);
+                    return new String(decode);
+                } else if(buffer[0]==0){
+                    isOnline = false;
+                }
+            } catch (IOException ex) {
+                Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
+                isOnline = false;
+            }
         }
         return null;
     }

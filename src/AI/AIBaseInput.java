@@ -42,14 +42,11 @@ public abstract class AIBaseInput implements Runnable
     
     private void ImportMemory(){
         try {
-            String memory = null;
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath()))){
-                String line;
-                while((line=log.readLine())!=null)
-                    memory = line;
+            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath()+"log.txt"))){
+                String memory = log.readLine();
+                if(memory!=null)
+                    mem.Import(memory);
             }
-            if(memory!=null)
-                mem.Import(memory);     
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -65,7 +62,7 @@ public abstract class AIBaseInput implements Runnable
                     mem.ReceiveFromNetwork(BUFFER_SIZE);
             }
         };
-        ReceiveFromNetwork.start();
+        //ReceiveFromNetwork.start();
         Thread AddWebsocketClient = new Thread(){
             @Override
             public void run(){

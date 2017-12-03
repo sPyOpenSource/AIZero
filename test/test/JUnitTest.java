@@ -16,10 +16,6 @@ import java.net.Socket;
  */
 public class JUnitTest extends TestCase{
     private final static AIBaseMemory MEMORY = new AIBaseMemory();
-    
-    public JUnitTest(){
-        System.load("/home/spy/Downloads/Source/C/opencv/build/lib/libopencv_java320.so");
-    }
 
     @Test
     public void testIncomingMessages(){
@@ -45,14 +41,16 @@ public class JUnitTest extends TestCase{
     @Test
     public void testEmotions(){
         System.out.println("* JUnitTest: testEmotions()");
-        MEMORY.setEmotions(0, 0);
-        assertEquals(MEMORY.getEmotions(0),0.0);
+        MEMORY.addEmotion();
+        assertEquals(MEMORY.getEmotion(),0.1);
     }
     
     @Test
     public void testLogpath(){
         System.out.println("* JUnitTest: testLogpath()");
-        assertEquals(MEMORY.getLogPath(),"/home/spy/AI/log.txt");
+        assertEquals(MEMORY.getLogPath(),null);
+        MEMORY.setLogPath("test");
+        assertEquals(MEMORY.getLogPath(),"test");
     }
     
     @Test

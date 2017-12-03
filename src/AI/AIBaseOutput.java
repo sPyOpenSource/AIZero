@@ -19,7 +19,6 @@ public abstract class AIBaseOutput implements Runnable
 {
     protected final AIBaseMemory mem;
     private final double dt = 0.01; // in s
-    private final String filename;
  
     /**
      * Constructor for objects of class AIOutput
@@ -28,34 +27,37 @@ public abstract class AIBaseOutput implements Runnable
     public AIBaseOutput(AIBaseMemory mem)
     {
 	this.mem = mem;
-        filename = String.format("/home/spy/AI/%s", LocalDateTime.now());
     }
     
     private void Send(){
         Info info = mem.dequeFirst("outgoingMessages");
         if(info==null)
             return;
-        mem.search("networkClients").stream().forEach((session) -> {
+        mem.search("networkClients").parallelStream().forEach((session) -> {
             session.send(info);
         });                
     }
     
     private void SaveMemory(){
+        String filename = String.format(mem.getLogPath()+"%s", LocalDateTime.now());
         try {
-            try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath(),true))) {
+            try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath()+"log.txt"))) {
                 log.write(filename+"\n");
             }
             mem.Save(filename);
-            Enumeration<String> keys = mem.getKeys();           
             try (BufferedWriter memory = new BufferedWriter(new FileWriter(filename+".txt"))) {
-                while(keys.hasMoreElements()){
-                    String key = (String) keys.nextElement();
-                    Info value;
-                    while((value = mem.dequeFirst(key))!=null){
-                        String info = value.getPayload();
-                        if (info!=null)
-                            memory.write(key+","+info+"\n");
-                    }
+                for(Enumeration<String> keys = mem.getKeys(); keys.hasMoreElements();){
+                    String key = keys.nextElement();
+                    mem.search(key).parallelStream().forEach((info) -> {
+                        String value = info.getPayload();
+                        if (value==null)
+                            return;
+                        try {
+                            memory.write(key+","+value+"\n");
+                        } catch (IOException ex) {
+                            Logger.getLogger(AIBaseOutput.class.getName()).log(Level.SEVERE, null, ex);
+                        }
+                    });
                 }
             }
         } catch (IOException ex) {
@@ -73,6 +75,16 @@ public abstract class AIBaseOutput implements Runnable
                 SaveMemory();
             }
         });
+        Thread  persistence = new Thread(){
+            @Override
+            public void run(){
+                while(true){
+                    AIBaseLogic.Wait(7*24*60*60);
+                    SaveMemory();
+                }
+            }
+        };
+         persistence.start();
         while(true){
             Send();
             Thread();

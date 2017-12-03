@@ -30,10 +30,10 @@ public class AIBaseMemory
 {
     // instance variables
     private final String[] shortterm;
-    private final double[] emotions;
+    private double emotion = 0;
     private ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
-    private final static String LOG = "/home/spy/AI/log.txt";
+    private String LOG;
     private final WebsocketServer server;
     
     /**
@@ -43,7 +43,6 @@ public class AIBaseMemory
     {
         // Initialize instance variables
         shortterm = new String[20];
-        emotions = new double[4];
         try {
             socket = new DatagramSocket(8000);
         } catch (SocketException ex) {
@@ -59,9 +58,7 @@ public class AIBaseMemory
 
     public String GetShortMemory(int j)
     {
-        if (shortterm.length>j&&j>0)
-            return shortterm[j];
-        return null;
+        return shortterm[j%shortterm.length];
     }
     
     public int getShortLength()
@@ -97,13 +94,18 @@ public class AIBaseMemory
         return null;
     }
 
-    public void setEmotions(int j, double y)
+    public void addEmotion()
     {
-        emotions[j] = y;
+        emotion += 0.1;
     }
     
-    public double getEmotions(int j){
-        return emotions[j];
+    public void minEmotion()
+    {
+        emotion -= 0.1;
+    }
+    
+    public double getEmotion(){
+        return emotion;
     }
     
     public List<Info> search(String key)
@@ -141,6 +143,10 @@ public class AIBaseMemory
             addInfo(new Info(info), "incomingMessages");
     }
     
+    public void setLogPath(String path){
+        LOG = path;
+    }
+    
     public String getLogPath(){
         return LOG;
     }
@@ -151,8 +157,11 @@ public class AIBaseMemory
         Thread thread = new Thread(){
             @Override
             public void run(){
-                while(info.isOnline())
-                    addInfo(new Info(info.Receive()), "incomingMessages");
+                while(info.isOnline()){
+                    String message = info.Receive();
+                    if (message!=null)
+                        addInfo(new Info(message), "incomingMessages");
+                }
             }
         };
         thread.start();
@@ -168,6 +177,7 @@ public class AIBaseMemory
     
     public void Save(String file){
         try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file+".dict")))){
+            removeAll("networkClients");
             memory.writeObject(dict);
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);

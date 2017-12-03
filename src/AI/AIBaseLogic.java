@@ -41,7 +41,7 @@ public abstract class AIBaseLogic implements Runnable
             try {
                 Thread.sleep((int)(t*1000));
             } catch (InterruptedException e) {
-                Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, e);
+                Logger.getLogger(AIBaseLogic.class.getName()).log(Level.SEVERE, null, e);
             }   
         }	
     }
@@ -49,25 +49,34 @@ public abstract class AIBaseLogic implements Runnable
     private void ProcessMessages(){
         while(true){
             Info info = mem.dequeFirst("incomingMessages");
-            if(info==null)
+            if(info==null){
                 break;
-            /*mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
+            }
+            String output = mem.GetShortMemory(Wish(mem.getShortLength()));
+            if (output!=null)
+                mem.addInfo(info, output);
+            mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);
             Info response = Induction(info);
-            if (response==null)         
+            if (response==null)
                 response = Dream();
-            if(response!=null)
-                mem.addInfo(response, "outgoingMessages");*/
+            if(response!=null){
+                mem.addInfo(response, "outgoingMessages");
+                mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
+            }
             Messages(info);
-        }   
+        }
     }
 
     private Info Induction(Info info)
     {
         List<Info> messages = mem.search(info.getPayload());
         int s = messages.size();
-        if(s>0)
+        if(s>0){
+            mem.addEmotion();
             return messages.get(Wish(s));
+        }
+        mem.minEmotion();
         return null;
     }
     
@@ -80,15 +89,19 @@ public abstract class AIBaseLogic implements Runnable
             if (info.getPayload().equals(mem.GetShortMemory(i)))
                 p=p+1.0/l;
     	}
-    	if(p>percentage)
+    	if(p>percentage){
+            mem.addEmotion();
             mem.addInfo(info, "longterm");
+        } else {
+            mem.minEmotion();
+        }
     }
     
     private Info Dream()
     {
     	String info = mem.GetShortMemory(Wish(mem.getShortLength()));
         if (info==null)
-            return null;
+            return Induction(new Info("longterm"));
         return new Info(info);
     }
     
@@ -99,17 +112,24 @@ public abstract class AIBaseLogic implements Runnable
     
     public void Love()
     {
-        int l = mem.getShortLength();
-        List<Info> messages = mem.search("longterm");
-        int s = messages.size();
-        if(s!=0) {
-            for (int j = 0; j < l/2; j++)
-                mem.SaveShort(messages.get(Wish(s)).getPayload(),Wish(l));
-        }    	
+        mem.search("longterm").forEach((_item) -> {
+            mem.SaveShort(_item.getPayload(), Wish(mem.getShortLength()));   
+            Wait(10*Math.pow(Math.E, mem.getEmotion()));
+        });
     }
 
     @Override
     public void run() {
+        Thread Mutation = new Thread(){
+            @Override
+            public void run(){
+                while(true){
+                    Love();
+                    Wait(dt);
+                }
+            }
+        };
+        Mutation.start();
         while(true){
             ProcessMessages();
             mem.CleanClients();
