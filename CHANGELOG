@@ -1,3 +1,9 @@
+v1.5 XW 08-12-2017
+added: .gitignore
+removed: VectorPID.java
+fixed: memory leaking
+improved: remove offline clients
+
 v1.4 XW 03-12-2017
 fixed: websocket after disconnected bug
 added: a self reasoning thread inside the logic module

@@ -14,6 +14,7 @@ import java.net.DatagramSocket;
 import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
@@ -136,7 +137,7 @@ public class AIBaseMemory
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        String info = new String(buffer,0,inPacket.getLength());
+        String info = new String(buffer, 0, inPacket.getLength());
         if("subscribe".equals(info))
             addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
         else
@@ -168,10 +169,10 @@ public class AIBaseMemory
     }
     
     public void CleanClients(){
-        List<Info> list = search("networkClients");
-        for(int i=list.size()-1;i>=0;i--){
-            if(!list.get(i).isOnline())
-                list.remove(i);
+        for(Iterator<Info> iterator = search("networkClients").iterator(); iterator.hasNext();){
+            Info client = iterator.next();
+            if(!client.isOnline())
+                iterator.remove();
         }
     }
     
