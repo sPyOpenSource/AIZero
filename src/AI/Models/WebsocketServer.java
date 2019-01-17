@@ -32,10 +32,10 @@ public class WebsocketServer {
     public Socket WaitOnConnection(){
         try {
             Socket client = server.accept();
-            System.out.println("A client connected.");
+            Logger.getLogger(WebsocketServer.class.getName()).log(Level.INFO, "A client connected.");
             InputStream in = client.getInputStream();
             OutputStream out = client.getOutputStream();
-            String data = new Scanner(in,"UTF-8").useDelimiter("\\r\\n\\r\\n").next();
+            String data = new Scanner(in, "UTF-8").useDelimiter("\\r\\n\\r\\n").next();
             Matcher get = Pattern.compile("^GET").matcher(data);
             if (get.find()){
                 Matcher match = Pattern.compile("Sec-WebSocket-Key: (.*)").matcher(data);

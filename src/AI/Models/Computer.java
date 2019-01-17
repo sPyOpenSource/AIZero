@@ -33,12 +33,13 @@ import java.util.logging.Logger;
  * @author X. Wang
  */
 public class Computer {
-    private final SocketAddress client;
     private DatagramSocket socket;
-    private final Socket webSocket;
     private InputStream in;
     private boolean isOnline = false;
+    private final Socket webSocket;
+    private final SocketAddress client;
     private static final int BUFFER_SIZE = 131;
+    
     public Computer(SocketAddress client){
         try {
             socket = new DatagramSocket();
@@ -51,6 +52,7 @@ public class Computer {
         webSocket = null;
         in = null;
     }
+    
     public Computer(Socket webSocket){
         this.webSocket = webSocket;
         client = null;
@@ -62,9 +64,11 @@ public class Computer {
             Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
+    
     public boolean isOnline(){
         return isOnline;
     }
+    
     public void send(Info info){
         if (isOnline()){
             if(socket==null){
@@ -92,19 +96,20 @@ public class Computer {
             }
         }
     }
+    
     public String getInput(){
-        if(in!=null){
+        if(in != null){
             try {
                 byte[] buffer = new byte[BUFFER_SIZE];
                 in.read(buffer, 0, BUFFER_SIZE);
-                if (buffer[0]==-127){
+                if (buffer[0] == -127){
                     byte[] key = Arrays.copyOfRange(buffer, 2, 6);
                     int length = (buffer[1] & 0xff) - 128;
                     byte[] decode = new byte[length];
                     for(int i = 0; i < length; i++)
                         decode[i] = (byte)(buffer[i + 6] ^ key[i & 0x3]);
                     return new String(decode);
-                } else if(buffer[0]==0){
+                } else if(buffer[0] == 0){
                     isOnline = false;
                 }
             } catch (IOException ex) {

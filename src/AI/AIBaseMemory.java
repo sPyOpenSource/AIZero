@@ -3,6 +3,7 @@ package AI;
 import AI.Models.Computer;
 import AI.Models.Info;
 import AI.Models.WebsocketServer;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -30,11 +31,11 @@ import java.util.logging.Logger;
 public class AIBaseMemory
 {
     // instance variables
-    private final String[] shortterm;
     private double emotion = 0;
     private ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
     private String LOG;
+    private final String[] shortterm;
     private final WebsocketServer server;
     
     /**
@@ -45,21 +46,21 @@ public class AIBaseMemory
         // Initialize instance variables
         shortterm = new String[20];
         try {
-            socket = new DatagramSocket(8000);
+            socket = new DatagramSocket(8000); //todo: safety test
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        server = new WebsocketServer(9000);
+        server = new WebsocketServer(9000);    //todo: safety test
     }
     
     public void SaveShort(String x, int n)
     {
-        shortterm[n%shortterm.length] = x;    
+        shortterm[n % shortterm.length] = x;    
     }
 
     public String GetShortMemory(int j)
     {
-        return shortterm[j%shortterm.length];
+        return shortterm[j % shortterm.length];
     }
     
     public int getShortLength()
@@ -74,7 +75,7 @@ public class AIBaseMemory
     
     public Info dequeFirst(String key){
         List<Info> messages = search(key);
-        if (messages.size()>0)
+        if (messages.size() > 0)
             return messages.remove(0);
         return null;
     }
@@ -82,16 +83,16 @@ public class AIBaseMemory
     public Info dequeLast(String key){
         List<Info> messages = search(key);
         int length = messages.size();
-        if (length>0)
-            return messages.remove(length-1);
+        if (length > 0)
+            return messages.remove(length - 1);
         return null; 
     }
     
     public Info getLast(String key){
         List<Info> messages = search(key);
         int length = messages.size();
-        if (length>0)
-            return messages.get(length-1);
+        if (length > 0)
+            return messages.get(length - 1);
         return null;
     }
 
@@ -115,7 +116,7 @@ public class AIBaseMemory
             return dict.get(key);
         } else {
             List<Info> temp = new ArrayList<>();
-            dict.put(key,temp);
+            dict.put(key, temp);
             return temp;
         }
     }
@@ -160,7 +161,7 @@ public class AIBaseMemory
             public void run(){
                 while(info.isOnline()){
                     String message = info.Receive();
-                    if (message!=null)
+                    if (message != null)
                         addInfo(new Info(message), "incomingMessages");
                 }
             }
@@ -177,8 +178,10 @@ public class AIBaseMemory
     }
     
     public void Save(String file){
-        try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file+".dict")))){
+        try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file + ".dict")))){
             removeAll("networkClients");
+            removeAll("leftImages");
+            removeAll("rightImages");
             memory.writeObject(dict);
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
@@ -186,7 +189,7 @@ public class AIBaseMemory
     }
     
     public void Import(String file){
-        try (ObjectInputStream memory = new ObjectInputStream(new FileInputStream(new File(file+".dict")))){
+        try (ObjectInputStream memory = new ObjectInputStream(new FileInputStream(new File(file + ".dict")))){
             dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
         } catch (IOException | ClassNotFoundException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);

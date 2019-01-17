@@ -27,6 +27,7 @@ import org.opencv.core.CvType;
 public class VectorFilter extends Vector<KalmanFilter>{
     public Vector3D vectorV;
     public Vector3D vectorU;
+    
     public VectorFilter(double Qx, double Qv, double Rx, double Rv, double dt){
         super(
                 new KalmanFilter(Qx, Qv, Rx, Rv, dt),
@@ -34,6 +35,7 @@ public class VectorFilter extends Vector<KalmanFilter>{
                 new KalmanFilter(Qx, Qv, Rx, Rv, dt)
         );
     }
+    
     public VectorMat Filter(Vector3D vector, Vector3D gyr){
         vectorU = vector.getUnitVector();
         vectorV = vectorU.cross(gyr);

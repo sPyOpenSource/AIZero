@@ -1,6 +1,7 @@
 package AI;
 
 import AI.Models.Info;
+
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -31,7 +32,7 @@ public abstract class AIBaseOutput implements Runnable
     
     private void Send(){
         Info info = mem.dequeFirst("outgoingMessages");
-        if(info==null)
+        if(info == null)
             return;
         mem.search("networkClients").parallelStream().forEach((session) -> {
             session.send(info);
@@ -39,21 +40,21 @@ public abstract class AIBaseOutput implements Runnable
     }
     
     private void SaveMemory(){
-        String filename = String.format(mem.getLogPath()+"%s", LocalDateTime.now());
+        String filename = String.format("%s", LocalDateTime.now());
         try {
-            try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath()+"log.txt"))) {
-                log.write(filename+"\n");
+            try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath() + "log.txt"))) {
+                log.write(filename + "\n");
             }
-            mem.Save(filename);
-            try (BufferedWriter memory = new BufferedWriter(new FileWriter(filename+".txt"))) {
+            mem.Save(mem.getLogPath() + filename);
+            try (BufferedWriter memory = new BufferedWriter(new FileWriter(mem.getLogPath() + filename + ".txt"))) {
                 for(Enumeration<String> keys = mem.getKeys(); keys.hasMoreElements();){
                     String key = keys.nextElement();
                     mem.search(key).parallelStream().forEach((info) -> {
                         String value = info.getPayload();
-                        if (value==null)
+                        if (value == null)
                             return;
                         try {
-                            memory.write(key+","+value+"\n");
+                            memory.write(key + "," + value + "\n");
                         } catch (IOException ex) {
                             Logger.getLogger(AIBaseOutput.class.getName()).log(Level.SEVERE, null, ex);
                         }

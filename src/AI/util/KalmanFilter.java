@@ -13,8 +13,8 @@ import org.opencv.core.Mat;
 
 public class KalmanFilter
 {
-    private final Mat H,R,F,P,K;
-    private Mat Q,X;
+    private final Mat H, R, F, P, K;
+    private Mat Q, X;
     
     public KalmanFilter(double Qx, double Qv, double Rx, double Rv, double dt)
     {
@@ -51,24 +51,24 @@ public class KalmanFilter
     	Mat S0 = new Mat();
     	Mat S1 = new Mat();
     	Mat S2 = new Mat();
-    	gemm(P, H.t(), 1, new Mat(), 0, S1);
-    	gemm(H, S1, 1, R, 1, S0);
+    	gemm(P,        H.t(), 1, new Mat(), 0, S1);
+    	gemm(H,           S1, 1,         R, 1, S0);
         gemm(H.t(), S0.inv(), 1, new Mat(), 0, S2);
-        gemm(P, S2, 1, new Mat(), 0, K);
+        gemm(P,           S2, 1, new Mat(), 0,  K);
     }
     
     private void UpdateEstimate(Mat Z)
     {
     	Mat S = new Mat();
-    	gemm(H, X, -1, Z, 1, S);
-    	gemm(K, S, 1, X, 1, X);
+    	gemm(H, X, - 1, Z, 1, S);
+    	gemm(K, S,   1, X, 1, X);
     }
     
     private void UpdateCovariance()
     {
     	Mat S = new Mat();
-    	gemm(H, P, 1, new Mat(), 0, S);
-    	gemm(K, S, -1, P, 1, P);
+    	gemm(H, P,   1, new Mat(), 0, S);
+    	gemm(K, S, - 1,         P, 1, P);
     }
           
     private void ProjectX()
@@ -80,6 +80,6 @@ public class KalmanFilter
     {
     	Mat S = new Mat();
     	gemm(P, F.t(), 1, new Mat(), 0, S);
-    	gemm(F, S, 1, Q, 1, P);
+    	gemm(F,     S, 1,         Q, 1, P);
     }
 }

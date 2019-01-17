@@ -7,6 +7,7 @@ package AI;
  */
 
 import AI.Models.Info;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -37,15 +38,15 @@ public abstract class AIBaseInput implements Runnable
         Mat image = new Mat();
         cap.read(image);
         if(!image.empty())
-            mem.addInfo(new Info(image),name);
+            mem.addInfo(new Info(image), name);
     }
     
     private void ImportMemory(){
         try {
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath()+"log.txt"))){
+            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
                 String memory = log.readLine();
-                if(memory!=null)
-                    mem.Import(memory);
+                if(memory != null)
+                    mem.Import(mem.getLogPath() + memory);
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
