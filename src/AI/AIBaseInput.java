@@ -41,6 +41,18 @@ public abstract class AIBaseInput implements Runnable
             mem.addInfo(new Info(image), name);
     }
     
+    private void ImportMemoryTxt(){
+        try {
+            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
+                String memory = log.readLine();
+                if(memory != null)
+                    mem.ImportTxt(mem.getLogPath() + memory);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+    
     private void ImportMemory(){
         try {
             try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
@@ -50,6 +62,7 @@ public abstract class AIBaseInput implements Runnable
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
+            ImportMemoryTxt();
         }
     }
 

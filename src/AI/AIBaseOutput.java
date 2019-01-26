@@ -7,6 +7,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Enumeration;
+import java.util.Iterator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -54,7 +55,7 @@ public abstract class AIBaseOutput implements Runnable
                         if (value == null)
                             return;
                         try {
-                            memory.write(key + "," + value + "\n");
+                            memory.write(key + "::" + value + "\n");
                         } catch (IOException ex) {
                             Logger.getLogger(AIBaseOutput.class.getName()).log(Level.SEVERE, null, ex);
                         }
@@ -73,6 +74,8 @@ public abstract class AIBaseOutput implements Runnable
             @Override
             public void run()
             {
+                for(Iterator<Info> iterator = mem.search("the webcam").iterator(); iterator.hasNext();)
+                    iterator.next().close();
                 SaveMemory();
             }
         });
@@ -80,7 +83,7 @@ public abstract class AIBaseOutput implements Runnable
             @Override
             public void run(){
                 while(true){
-                    AIBaseLogic.Wait(7*24*60*60);
+                    AIBaseLogic.Wait(7 * 24 * 60 * 60);
                     SaveMemory();
                 }
             }

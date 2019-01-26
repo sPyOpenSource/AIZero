@@ -53,7 +53,7 @@ public abstract class AIBaseLogic implements Runnable
             if(info == null)
                 break;
             String output = mem.GetShortMemory(Wish(mem.getShortLength()));
-            if (output!=null)
+            if (output != null)
                 mem.addInfo(info, output);
             mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);

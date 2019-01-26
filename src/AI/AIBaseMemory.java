@@ -3,10 +3,12 @@ package AI;
 import AI.Models.Computer;
 import AI.Models.Info;
 import AI.Models.WebsocketServer;
+import java.io.BufferedReader;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -69,7 +71,7 @@ public class AIBaseMemory
     }
     
     public void addInfo(Info info, String key){
-        if(info!=null&&key!=null)
+        if(info != null && key != null)
             search(key).add(info);
     }
     
@@ -180,8 +182,9 @@ public class AIBaseMemory
     public void Save(String file){
         try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file + ".dict")))){
             removeAll("networkClients");
-            removeAll("leftImages");
-            removeAll("rightImages");
+            removeAll("colorCameraImages");
+            removeAll("depthCameraImages");
+            removeAll("the webcam");
             memory.writeObject(dict);
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
@@ -193,6 +196,22 @@ public class AIBaseMemory
             dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
         } catch (IOException | ClassNotFoundException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+            ImportTxt(file);
         }
+    }
+    
+    public void ImportTxt(String file){
+        try (BufferedReader memory = new BufferedReader(new FileReader(file + ".txt"))){
+            String line;
+            while((line = memory.readLine()) != null){
+                String[] pair = line.split("::");
+                if (pair.length == 2)
+                    addInfo(new Info(pair[1]), pair[0]);
+                else
+                    addInfo(new Info(""), pair[0]);
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }    
     }
 }
