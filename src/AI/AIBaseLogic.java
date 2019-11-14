@@ -3,9 +3,9 @@ package AI;
 import AI.Models.Info;
 
 import java.util.List;
-import java.util.Random;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * This is the logic class of AI.
@@ -17,7 +17,6 @@ public abstract class AIBaseLogic implements Runnable
 {
     // instance variables
     protected final AIBaseMemory mem;
-    private final Random random = new Random();
     private final double dt = 0.02; // in s
     private final double percentage = 0.5;
         
@@ -28,7 +27,7 @@ public abstract class AIBaseLogic implements Runnable
     public AIBaseLogic(AIBaseMemory mem)
     {
         // sign an instance variable        
-	this.mem = mem;
+        this.mem = mem;
     }
 
     /**
@@ -59,7 +58,7 @@ public abstract class AIBaseLogic implements Runnable
             Fuzzy(info);
             Info response = Induction(info);
             if (response == null)
-                response = Dream();
+                response = RandomSentence();
             if(response != null){
                 mem.addInfo(response, "outgoingMessages");
                 mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
@@ -68,7 +67,7 @@ public abstract class AIBaseLogic implements Runnable
         }
     }
 
-    private Info Induction(Info info)
+    private Info Induction(Info info) // this function is wrong
     {
         List<Info> messages = mem.search(info.getPayload());
         int s = messages.size();
@@ -97,7 +96,7 @@ public abstract class AIBaseLogic implements Runnable
         }
     }
     
-    private Info Dream()
+    private Info RandomSentence()
     {
     	String info = mem.GetShortMemory(Wish(mem.getShortLength()));
         if (info == null)
@@ -105,12 +104,12 @@ public abstract class AIBaseLogic implements Runnable
         return new Info(info);
     }
     
-    private int Wish(int length)
+    private int Wish(int length) // this function is wrong
     {
-	return (int) (random.nextDouble() * length);
+        return ThreadLocalRandom.current().nextInt(0, length);
     }
     
-    public void Love()
+    public void ChangeShort()
     {
         mem.search("longterm").forEach((_item) -> {
             mem.SaveShort(_item.getPayload(), Wish(mem.getShortLength()));   
@@ -124,7 +123,7 @@ public abstract class AIBaseLogic implements Runnable
             @Override
             public void run(){
                 while(true){
-                    Love();
+                    ChangeShort();
                     Wait(dt);
                 }
             }

@@ -52,7 +52,7 @@ public class AIBaseMemory
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        server = new WebsocketServer(9000);    //todo: safety test
+        server = new WebsocketServer(9090);    //todo: safety test
     }
     
     public void SaveShort(String x, int n)

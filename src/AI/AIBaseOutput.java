@@ -6,6 +6,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ConcurrentModificationException;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.logging.Level;
@@ -33,11 +34,15 @@ public abstract class AIBaseOutput implements Runnable
     
     private void Send(){
         Info info = mem.dequeFirst("outgoingMessages");
-        if(info == null)
-            return;
-        mem.search("networkClients").parallelStream().forEach((session) -> {
-            session.send(info);
-        });                
+        if(info != null){
+            try{
+                mem.search("networkClients").parallelStream().forEach((session) -> {
+                    session.send(info);
+                });
+            } catch (ConcurrentModificationException ex){
+                Logger.getLogger(AIBaseOutput.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
     }
     
     private void SaveMemory(){
@@ -88,7 +93,7 @@ public abstract class AIBaseOutput implements Runnable
                 }
             }
         };
-         persistence.start();
+        persistence.start();
         while(true){
             Send();
             Thread();
