@@ -8,7 +8,6 @@ import AI.Models.VectorFilter;
 import AI.Models.VectorMat;
 import AI.util.KalmanFilter;
 import AI.util.NeuralNetwork;
-import static AI.util.NeuralNetwork.ForwardProp;
 import AI.util.PID;
 
 import org.junit.Test;
@@ -19,7 +18,6 @@ import java.net.Socket;
 
 import junit.framework.TestCase;
 import static junit.framework.TestCase.assertEquals;
-import org.opencv.core.Core;
 
 /**
  *
@@ -192,42 +190,29 @@ public class JUnitTest extends TestCase{
     }
     
     @Test
-     public void testNeuralNetwork() {
-         NeuralNetwork neuralNetwork = new NeuralNetwork();
+     public void testNeuralNetwork() {         
         Mat X = new Mat(4, 2, CvType.CV_64F);
         //X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
         Mat Y = new Mat(4, 1, CvType.CV_64F);
         //Y.put(0, 0, 0d, 1d, 1d, 0d);
+        
         int m = 4;
         int nodes = 4;
         
-        Mat W1 = new Mat(nodes, 2, CvType.CV_64F);
-        Core.randn(W1, 0, 1);
+         NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, m);
 
-        Mat b1 = new Mat(nodes, m, CvType.CV_64F);
-
-        Mat W2 = new Mat(1, nodes, CvType.CV_64F);
-        Core.randn(W2, 0, 1);
-        
-        Mat b2 = new Mat(1, m, CvType.CV_64F);
-
-        for (int i = 0; i < 200000; i++) {
+        for (int i = 0; i < 100000; i++) {
             X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);
             Y.put(0, 0, 0d, 1d, 0d, 0d);
-            neuralNetwork.Training(X, W1, b1, W2, b2, i, Y, m);
+            neuralNetwork.Training(X, i, Y);
             X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
             Y.put(0, 0, 0d, 1d, 1d, 0d);
-            neuralNetwork.Training(X, W1, b1, W2, b2, i, Y, m);
+            neuralNetwork.Training(X, i, Y);
         }
+        
         X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
-        ForwardProp(X, W1, b1, W2, b2, 50000);
+        neuralNetwork.ForwardPropogation(X, 50000);
         X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);
-        ForwardProp(X, W1, b1, W2, b2, 50000);
-        /*X.put(0, 0, 0d, 0d, 0d, 0d, 1d, 0d, 1d, 1d);
-        Training(X, W1, b1, W2, b2, 50000, Y, m);
-        X.put(0, 0, 0d, 0d, 0d, 0d, 0d, 0d, 1d, 1d);
-        Training(X, W1, b1, W2, b2, 50000, Y, m);
-        X.put(0, 0, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d);
-        Training(X, W1, b1, W2, b2, 50000, Y, m);*/
+        neuralNetwork.ForwardPropogation(X, 50000);
     }
 }
