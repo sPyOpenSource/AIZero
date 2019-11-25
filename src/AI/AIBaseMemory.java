@@ -23,6 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.apache.http.*;
+import org.apache.http.impl.client.DefaultHttpClient;
         
 /**
  * This is the memory class of AI.
@@ -39,6 +41,8 @@ public class AIBaseMemory
     private String LOG;
     private final String[] shortterm;
     private final WebsocketServer server;
+    private DefaultHttpClient httpclient = new DefaultHttpClient();
+    private HttpHost target = new HttpHost("en.wikipedia.org", 443, "https");
     
     /**
      * Constructor for objects of class AIMemory
@@ -52,7 +56,7 @@ public class AIBaseMemory
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        server = new WebsocketServer(9090);    //todo: safety test
+        server = new WebsocketServer(9090); //todo: safety test
     }
     
     public void SaveShort(String x, int n)
@@ -213,5 +217,13 @@ public class AIBaseMemory
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }    
+    }
+    
+    public DefaultHttpClient getHTTP(){
+        return httpclient;
+    }
+    
+    public HttpHost getTarget(){
+        return target;
     }
 }

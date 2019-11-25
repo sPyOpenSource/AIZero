@@ -13,24 +13,24 @@ import org.opencv.core.Scalar;
 public class NeuralNetwork {
     private final Scalar gamma = new Scalar(0.01);
     private final Layer layer1, layer2, layer3;    
-    private final int m;
+    private final int length;
     
-    public NeuralNetwork(int nodes, int m){
-        this.m = m;
+    public NeuralNetwork(int nodes, int length){
+        this.length = length;
         Mat W1 = new Mat(nodes, 2, CvType.CV_64F);
         Core.randn(W1, 0, 1);
 
-        Mat b1 = new Mat(nodes, m, CvType.CV_64F);
+        Mat b1 = new Mat(nodes, length, CvType.CV_64F);
         
-        Mat W2 = new Mat(m, nodes, CvType.CV_64F);
+        Mat W2 = new Mat(length, nodes, CvType.CV_64F);
         Core.randn(W2, 0, 1);
 
-        Mat b2 = new Mat(m, m, CvType.CV_64F);
+        Mat b2 = new Mat(length, length, CvType.CV_64F);
         
-        Mat W3 = new Mat(1, m, CvType.CV_64F);
+        Mat W3 = new Mat(1, length, CvType.CV_64F);
         Core.randn(W3, 0, 1);
         
-        Mat b3 = new Mat(1, m, CvType.CV_64F);
+        Mat b3 = new Mat(1, length, CvType.CV_64F);
         
         layer1 = new Layer(W1, b1);
         layer2 = new Layer(W2, b2);
@@ -53,8 +53,8 @@ public class NeuralNetwork {
             }
          
         public void BackPropogation(Mat A){
-                Core.gemm(dZ, A, 1 / m, new Mat(), 0, dW);
-                Core.divide(dZ, new Scalar(m), db);
+                Core.gemm(dZ, A, 1 / length, new Mat(), 0, dW);
+                Core.divide(dZ, new Scalar(length), db);
             }
 
         private void GD(){
@@ -77,8 +77,8 @@ public class NeuralNetwork {
     }
     }
 
-    public void Training(Mat X, int i, Mat Y) {
-        ForwardPropogation(X, i);
+    public void Training(Mat X, Mat Y) {
+        Predict(X);
         
         // Back Prop
         //LAYER3
@@ -105,25 +105,20 @@ public class NeuralNetwork {
         layer3.GD();
     }
 
-    public void ForwardPropogation(Mat X, int i) {
+    public void Predict(Mat X) {
         // Foward Prop
-        // LAYER 1
         layer1.Process(X.t());
-        
-        //LAYER 2
         layer2.Process(layer1.getNormalized());
-        
-        //LAYER 3
         layer3.Process(layer2.getNormalized());
-        
-        //double cost = np.cross_entropy(m, Y, A2);
+    }
+    
+    public void Print(){
+         //double cost = np.cross_entropy(m, Y, A2);
         //costs.getData().add(new XYChart.Data(i, cost));
         
-        if (i % 50000 == 0) {
             System.out.println("==============");
             //System.out.print("Cost = " + cost);
             System.out.println("Predictions = " + layer3.getNormalized().dump());
-        }
     }
     
     public static Mat sigmoid(Mat x){

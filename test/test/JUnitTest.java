@@ -191,28 +191,29 @@ public class JUnitTest extends TestCase{
     
     @Test
      public void testNeuralNetwork() {         
-        Mat X = new Mat(4, 2, CvType.CV_64F);
-        //X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
-        Mat Y = new Mat(4, 1, CvType.CV_64F);
-        //Y.put(0, 0, 0d, 1d, 1d, 0d);
+         int length = 4;
+
+        Mat X = new Mat(length, 2, CvType.CV_64F);
+        Mat Y = new Mat(length, 1, CvType.CV_64F);
         
-        int m = 4;
         int nodes = 4;
         
-         NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, m);
+         NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, length);
 
         for (int i = 0; i < 100000; i++) {
             X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);
             Y.put(0, 0, 0d, 1d, 0d, 0d);
-            neuralNetwork.Training(X, i, Y);
+            neuralNetwork.Training(X, Y);
             X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
             Y.put(0, 0, 0d, 1d, 1d, 0d);
-            neuralNetwork.Training(X, i, Y);
+            neuralNetwork.Training(X, Y);
         }
         
         X.put(0, 0, 0d, 0d, 0d, 1d, 1d, 0d, 1d, 1d);
-        neuralNetwork.ForwardPropogation(X, 50000);
+        neuralNetwork.Predict(X);
+        neuralNetwork.Print();
         X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);
-        neuralNetwork.ForwardPropogation(X, 50000);
+        neuralNetwork.Predict(X);
+        neuralNetwork.Print();
     }
 }

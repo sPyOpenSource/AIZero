@@ -67,7 +67,7 @@ public abstract class AIBaseLogic implements Runnable
         }
     }
 
-    private Info Induction(Info info) // this function is wrong
+    private Info Induction(Info info) // todo: this function is wrong
     {
         List<Info> messages = mem.search(info.getPayload());
         int s = messages.size();
@@ -104,7 +104,7 @@ public abstract class AIBaseLogic implements Runnable
         return new Info(info);
     }
     
-    private int Wish(int length) // this function is wrong
+    private int Wish(int length) // todo: this function is wrong
     {
         return ThreadLocalRandom.current().nextInt(0, length);
     }
