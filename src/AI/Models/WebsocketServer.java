@@ -7,6 +7,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+
 import java.util.Scanner;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -23,7 +24,7 @@ public class WebsocketServer {
     
     public WebsocketServer(int port){
         try {
-            this.server = new ServerSocket(port);
+            server = new ServerSocket(port);
         } catch (IOException ex) {
             Logger.getLogger(WebsocketServer.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -43,6 +44,7 @@ public class WebsocketServer {
                 byte[] response = ("HTTP/1.1 101 Switching Protocols\r\n"
                         + "Connection: Upgrade\r\n"
                         + "Upgrade: websocket\r\n"
+                        + "Sec-WebSocket-Protocal: chat\r\n"
                         + "Sec-WebSocket-Accept: "
                         + DatatypeConverter
                         .printBase64Binary(
@@ -58,6 +60,6 @@ public class WebsocketServer {
         } catch (IOException | NoSuchAlgorithmException ex) {
             Logger.getLogger(WebsocketServer.class.getName()).log(Level.SEVERE, null, ex);
             return null;
-        }  
+        }
     }
 }

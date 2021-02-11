@@ -6,6 +6,7 @@ import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDateTime;
+
 import java.util.ConcurrentModificationException;
 import java.util.Enumeration;
 import java.util.Iterator;
@@ -18,10 +19,8 @@ import java.util.logging.Logger;
  * @author X. Wang
  * @version 1.0
  */
-public abstract class AIBaseOutput implements Runnable
+public abstract class AIBaseOutput extends AIZeroOutput
 {
-    protected final AIBaseMemory mem;
-    private final double dt = 0.01; // in s
  
     /**
      * Constructor for objects of class AIOutput
@@ -29,14 +28,14 @@ public abstract class AIBaseOutput implements Runnable
      */
     public AIBaseOutput(AIBaseMemory mem)
     {
-	this.mem = mem;
+	super(mem);
     }
     
     private void Send(){
-        Info info = mem.dequeFirst("outgoingMessages");
+        Info info = (Info)mem.dequeFirst("outgoingMessages");
         if(info != null){
             try{
-                mem.search("networkClients").parallelStream().forEach((session) -> {
+               ((AIBaseMemory)mem).search("networkClients").parallelStream().forEach((session) -> {
                     session.send(info);
                 });
             } catch (ConcurrentModificationException ex){
@@ -46,7 +45,7 @@ public abstract class AIBaseOutput implements Runnable
     }
     
     private void SaveMemory(){
-        String filename = String.format("%s", LocalDateTime.now());
+        /*String filename = String.format("%s", LocalDateTime.now());
         try {
             try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath() + "log.txt"))) {
                 log.write(filename + "\n");
@@ -69,7 +68,7 @@ public abstract class AIBaseOutput implements Runnable
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseOutput.class.getName()).log(Level.SEVERE, null, ex);
-        }
+        }*/
     }
 
     @Override
@@ -79,8 +78,9 @@ public abstract class AIBaseOutput implements Runnable
             @Override
             public void run()
             {
-                for(Iterator<Info> iterator = mem.search("the webcam").iterator(); iterator.hasNext();)
+                for(Iterator<Info> iterator = ((AIBaseMemory)mem).search("the webcam").iterator(); iterator.hasNext();){
                     iterator.next().close();
+                }
                 SaveMemory();
             }
         });
@@ -101,5 +101,6 @@ public abstract class AIBaseOutput implements Runnable
         }
     }
     
+    @Override
     abstract protected void Thread();
 }

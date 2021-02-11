@@ -19,11 +19,13 @@ package AI.Models;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.Socket;
 import java.net.SocketAddress;
 import java.net.SocketException;
+
 import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -32,9 +34,8 @@ import java.util.logging.Logger;
  *
  * @author X. Wang
  */
-public class Computer {
+public class Computer extends Thread {
     private DatagramSocket socket;
-    private InputStream in;
     private boolean isOnline = false;
     private final Socket webSocket;
     private final SocketAddress client;
@@ -50,19 +51,13 @@ public class Computer {
         }
         this.client = client;
         webSocket = null;
-        in = null;
     }
     
     public Computer(Socket webSocket){
         this.webSocket = webSocket;
         client = null;
         socket = null;
-        try {
-            in = webSocket.getInputStream();
             isOnline = true;
-        } catch (IOException ex) {
-            Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
-        }
     }
     
     public boolean isOnline(){
@@ -71,14 +66,24 @@ public class Computer {
     
     public void send(Info info){
         if (isOnline()){
-            if(socket==null){
+            if(socket == null){
                 try {
                     OutputStream out = webSocket.getOutputStream();
                     byte[] response = info.getPayload().getBytes("UTF-8");
-                    byte[] message = new byte[2];
+                    byte[] message = new byte[4];
                     message[0] = (byte)129;
-                    message[1] = (byte)response.length;
-                    out.write(message, 0, 2);
+                    if(response.length > 0xffff){
+                        message[1] = (byte)127;
+                    System.out.println(response.length);
+                    } else if(response.length > 125){
+                        message[1] = (byte)126;
+                    message[2] = (byte)(response.length >> 8);
+                    message[3] = (byte)response.length;
+                    out.write(message, 0, 4);
+                }else {
+                        message[1] = (byte)response.length;
+                        out.write(message, 0, 2);
+                    }
                     out.write(response, 0, response.length);
                 } catch (IOException ex) {
                     Logger.getLogger(WebsocketServer.class.getName()).log(Level.SEVERE, null, ex);
@@ -97,25 +102,34 @@ public class Computer {
         }
     }
     
+    public void run(){
+        /*while(true){
+                getInput();
+        }*/
+    }
+    
     public String getInput(){
+        try {
+            InputStream in = webSocket.getInputStream();
         if(in != null){
-            try {
                 byte[] buffer = new byte[BUFFER_SIZE];
                 in.read(buffer, 0, BUFFER_SIZE);
                 if (buffer[0] == -127){
                     byte[] key = Arrays.copyOfRange(buffer, 2, 6);
                     int length = (buffer[1] & 0xff) - 128;
                     byte[] decode = new byte[length];
-                    for(int i = 0; i < length; i++)
+                    for(int i = 0; i < length; i++){
                         decode[i] = (byte)(buffer[i + 6] ^ key[i & 0x3]);
+                    }
+                    //System.out.println(Arrays.toString(buffer));
                     return new String(decode);
                 } else if(buffer[0] == 0){
-                    isOnline = false;
+                    //isOnline = false;
                 }
-            } catch (IOException ex) {
-                Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
-                isOnline = false;
-            }
+        }
+                } catch (IOException ex) {
+            Logger.getLogger(Computer.class.getName()).log(Level.SEVERE, null, ex);
+            isOnline = false;
         }
         return null;
     }

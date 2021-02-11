@@ -3,8 +3,8 @@ package AI;
 import AI.Models.Computer;
 import AI.Models.Info;
 import AI.Models.WebsocketServer;
-import java.io.BufferedReader;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -15,6 +15,7 @@ import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.SocketException;
+
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Iterator;
@@ -23,55 +24,46 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.apache.http.*;
-import org.apache.http.impl.client.DefaultHttpClient;
-        
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpHost;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.methods.HttpGet;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.jsoup.Connection;
+import org.jsoup.Jsoup;
+import org.jsoup.select.Elements;
+ 
 /**
  * This is the memory class of AI.
  * 
  * @author X. Wang 
  * @version 1.0
  */
-public class AIBaseMemory
+public class AIBaseMemory extends AIZeroMemory
 {
     // instance variables
-    private double emotion = 0;
     private ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
-    private String LOG;
-    private final String[] shortterm;
     private final WebsocketServer server;
-    private DefaultHttpClient httpclient = new DefaultHttpClient();
+    private HttpClient httpclient = HttpClientBuilder.create().build();
     private HttpHost target = new HttpHost("en.wikipedia.org", 443, "https");
-    
+    private Connection connection = Jsoup.connect(target.toURI());
     /**
      * Constructor for objects of class AIMemory
      */
     public AIBaseMemory()
     {
         // Initialize instance variables
-        shortterm = new String[20];
+        super();
         try {
-            socket = new DatagramSocket(8000); //todo: safety test
+            socket = new DatagramSocket(9000); //todo: safety test
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-        server = new WebsocketServer(9090); //todo: safety test
-    }
-    
-    public void SaveShort(String x, int n)
-    {
-        shortterm[n % shortterm.length] = x;    
-    }
-
-    public String GetShortMemory(int j)
-    {
-        return shortterm[j % shortterm.length];
-    }
-    
-    public int getShortLength()
-    {
-        return shortterm.length;
+       server = new WebsocketServer(9090); //todo: safety test
     }
     
     public void addInfo(Info info, String key){
@@ -79,41 +71,33 @@ public class AIBaseMemory
             search(key).add(info);
     }
     
+    @Override
     public Info dequeFirst(String key){
         List<Info> messages = search(key);
-        if (messages.size() > 0)
+        if (messages.size() > 0){
             return messages.remove(0);
+        }
         return null;
     }
     
+    @Override
     public Info dequeLast(String key){
         List<Info> messages = search(key);
         int length = messages.size();
-        if (length > 0)
+        if (length > 0){
             return messages.remove(length - 1);
+        }
         return null; 
     }
     
+    @Override
     public Info getLast(String key){
         List<Info> messages = search(key);
         int length = messages.size();
-        if (length > 0)
+        if (length > 0){
             return messages.get(length - 1);
+        }
         return null;
-    }
-
-    public void addEmotion()
-    {
-        emotion += 0.1;
-    }
-    
-    public void minEmotion()
-    {
-        emotion -= 0.1;
-    }
-    
-    public double getEmotion(){
-        return emotion;
     }
     
     public List<Info> search(String key)
@@ -128,14 +112,16 @@ public class AIBaseMemory
     }
     
     public void removeAll(String key){
-        if (dict.containsKey(key))
+        if (dict.containsKey(key)){
             dict.get(key).clear();
+        }
     }
     
     public Enumeration<String> getKeys(){
         return dict.keys();
     }
     
+    @Override
     public void ReceiveFromNetwork(int bufferSize){
         byte[] buffer = new byte[bufferSize];
         DatagramPacket inPacket = new DatagramPacket(buffer, bufferSize);
@@ -145,20 +131,28 @@ public class AIBaseMemory
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
         String info = new String(buffer, 0, inPacket.getLength());
-        if("subscribe".equals(info))
+        System.out.println(inPacket.getSocketAddress());
+        System.out.println(info);
+        try {
+            //DatagramSocket socket = new DatagramSocket(9040);
+            //AIBaseLogic.Wait(5);
+             socket.send(inPacket);
+             AIBaseLogic.Wait(5);
+             this.socket.send(inPacket);
+        } catch (SocketException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
+       
+        if("subscribe".equals(info)){
             addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
-        else
+        } else {
             addInfo(new Info(info), "incomingMessages");
+        }
     }
     
-    public void setLogPath(String path){
-        LOG = path;
-    }
-    
-    public String getLogPath(){
-        return LOG;
-    }
-    
+    @Override
     public void AddWebsocketClient(){
         final Info info = new Info(new Computer(server.WaitOnConnection()));
         addInfo(info, "networkClients");
@@ -167,22 +161,26 @@ public class AIBaseMemory
             public void run(){
                 while(info.isOnline()){
                     String message = info.Receive();
-                    if (message != null)
+                    if (message != null){
                         addInfo(new Info(message), "incomingMessages");
+                    }
                 }
             }
         };
         thread.start();
     }
     
+    @Override
     public void CleanClients(){
         for(Iterator<Info> iterator = search("networkClients").iterator(); iterator.hasNext();){
             Info client = iterator.next();
-            if(!client.isOnline())
+            if(!client.isOnline()){
                 iterator.remove();
+            }
         }
     }
     
+    @Override
     public void Save(String file){
         try (ObjectOutputStream memory = new ObjectOutputStream(new FileOutputStream(new File(file + ".dict")))){
             removeAll("networkClients");
@@ -195,6 +193,7 @@ public class AIBaseMemory
         }
     }
     
+    @Override
     public void Import(String file){
         try (ObjectInputStream memory = new ObjectInputStream(new FileInputStream(new File(file + ".dict")))){
             dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
@@ -204,26 +203,41 @@ public class AIBaseMemory
         }
     }
     
+    @Override
     public void ImportTxt(String file){
         try (BufferedReader memory = new BufferedReader(new FileReader(file + ".txt"))){
             String line;
             while((line = memory.readLine()) != null){
                 String[] pair = line.split("::");
-                if (pair.length == 2)
+                if (pair.length == 2){
                     addInfo(new Info(pair[1]), pair[0]);
-                else
+                } else {
                     addInfo(new Info(""), pair[0]);
+                }
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
-        }    
+        }
     }
     
-    public DefaultHttpClient getHTTP(){
-        return httpclient;
+    public JSONArray Wikipedia(String item){
+        try {
+            HttpEntity entity =  httpclient.execute(target, new HttpGet("/w/api.php?action=opensearch&search=" + item)).getEntity();
+            if (entity != null) {
+        return new JSONObject("{\"result\":" + EntityUtils.toString(entity) + "}").getJSONArray("result");
+            }
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return null;
     }
     
-    public HttpHost getTarget(){
-        return target;
+    public Elements getHeadlines(){
+        try {
+            return connection.get().select("#mp-itn b a");
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return null;
     }
 }

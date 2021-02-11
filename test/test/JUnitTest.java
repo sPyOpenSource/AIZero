@@ -8,7 +8,6 @@ import AI.Models.VectorFilter;
 import AI.Models.VectorMat;
 import AI.util.KalmanFilter;
 import AI.util.NeuralNetwork;
-import AI.util.PID;
 
 import org.junit.Test;
 import org.opencv.core.CvType;
@@ -52,21 +51,6 @@ public class JUnitTest extends TestCase{
     }
     
     @Test
-    public void testEmotions(){
-        System.out.println("* JUnitTest: testEmotions()");
-        MEMORY.addEmotion();
-        assertEquals(MEMORY.getEmotion(), 0.1);
-    }
-    
-    @Test
-    public void testLogpath(){
-        System.out.println("* JUnitTest: testLogpath()");
-        assertEquals(MEMORY.getLogPath(), null);
-        MEMORY.setLogPath("test");
-        assertEquals(MEMORY.getLogPath(), "test");
-    }
-    
-    @Test
     public void testVector3D(){
         Vector3D vector = new Vector3D(1.0, 1.0, 1.0);
         System.out.println("* JUnitTest: testVector3D()");
@@ -76,28 +60,6 @@ public class JUnitTest extends TestCase{
         assertEquals(vector.getUnitVector().Compare(vector), true);
         vector.Sub(vector);
         assertEquals(vector.Compare(new Vector3D(0.0, 0.0, 0.0)), true);
-    }
-    
-    @Test
-    public void testPID(){
-        PID pid = new PID(1, 1, 1);
-        System.out.println("* JUnitTest: testPID()");
-        double y = pid.Compute(1, 1, 1);
-        assertEquals(y, - 3.0);
-        y = pid.Compute(10, 20, 1);
-        assertEquals(y, - 31.0);
-        y = pid.Compute(20, 30, 1);
-        assertEquals(y, -71.0);
-        y = pid.Compute(50, 20, 1);
-        assertEquals(y, - 150.0);
-        y = pid.Compute(- 150, 20, 1);
-        assertEquals(y, 150.0);
-        y = pid.Compute(0, 20, 1);
-        assertEquals(y, 69.0);
-        y = pid.Compute(10, 10, 10);
-        assertEquals(y, - 51.0);
-        y = pid.Compute(10, 10, 10);
-        assertEquals(y, - 150.0);
     }
     
     @Test
@@ -112,9 +74,10 @@ public class JUnitTest extends TestCase{
     public void testComputer(){
         Computer COMPUTER = new Computer(new Socket());
         System.out.println("* JUnitTest: testComputer()");
-        assertEquals(COMPUTER.isOnline(), false);
+        
         String test = COMPUTER.getInput();
         assertEquals(test, null);
+        assertEquals(COMPUTER.isOnline(), false);
     }
     
     @Test
@@ -190,7 +153,8 @@ public class JUnitTest extends TestCase{
     }
     
     @Test
-     public void testNeuralNetwork() {         
+     public void testNeuralNetwork() {    
+         System.out.println("* JUnitTest: testNeuralNetwork()");
          int length = 4;
 
         Mat X = new Mat(length, 2, CvType.CV_64F);

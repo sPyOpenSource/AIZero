@@ -1,6 +1,5 @@
 package AI.Models;
 
-import java.io.Serializable;
 import org.opencv.core.Mat;
 import org.opencv.videoio.VideoCapture;
 
@@ -8,43 +7,38 @@ import org.opencv.videoio.VideoCapture;
  *
  * @author X. Wang
  */
-public class Info implements Serializable{
-    private final String name;
+public class Info extends InfoZero {
     private final Mat image;
     private final Computer computer;
-    private final long t = System.currentTimeMillis();
     private final VideoCapture cap;
     
     public Info(VideoCapture cap){
+        super(null);
         this.cap = cap;
         image = null;
         computer = null;
-        name = null;
     }
     
     public Info(String name){
-        this.name = name;
+        super(name);
         image = null;
         computer = null;
         cap = null;
     }
     
     public Info(Mat image){
+        super(null);
         this.image = image;
-        name = null;
         computer = null;
         cap = null;
     }
     
     public Info(Computer computer){
+        super(null);
         this.computer = computer;
-        name = null;
+        //computer.start();
         image = null;
         cap = null;
-    }
-    
-    public String getPayload(){
-        return name;
     }
     
     public Mat getImage(){
@@ -58,22 +52,21 @@ public class Info implements Serializable{
     }
     
     public void send(Info info){
-        if(computer != null)
+        if(computer != null){
             computer.send(info);
+        }
     }
     
     public String Receive(){
-        if(computer != null)
+        if(computer != null){
             return computer.getInput();
+        }
         return null;
     }
     
-    public long getTime(){
-        return t;
-    }
-    
     public void close(){
-        if(cap != null)
+        if(cap != null){
             cap.release();
+        }
     }
 }

@@ -1,11 +1,18 @@
 package AI;
 
 import AI.Models.Info;
+import javax.imageio.ImageIO;
+import org.opencv.core.Mat;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.Base64;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.concurrent.ThreadLocalRandom;
+
 
 /**
  * This is the logic class of AI.
@@ -13,12 +20,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * @author X. Wang 
  * @version 1.0
  */
-public abstract class AIBaseLogic implements Runnable
+public abstract class AIBaseLogic extends AIZeroLogic
 {
-    // instance variables
-    protected final AIBaseMemory mem;
-    private final double dt = 0.02; // in s
-    private final double percentage = 0.5;
         
     /**
      * Constructor for objects of class AILogic
@@ -27,7 +30,7 @@ public abstract class AIBaseLogic implements Runnable
     public AIBaseLogic(AIBaseMemory mem)
     {
         // sign an instance variable        
-        this.mem = mem;
+        super(mem);
     }
 
     /**
@@ -42,23 +45,24 @@ public abstract class AIBaseLogic implements Runnable
                 Thread.sleep((int)(t * 1000));
             } catch (InterruptedException e) {
                 Logger.getLogger(AIBaseLogic.class.getName()).log(Level.SEVERE, null, e);
-            }   
+            }
         }	
     }
     
     private void ProcessMessages(){
         while(true){
-            Info info = mem.dequeFirst("incomingMessages");
-            if(info == null)
-                break;
+            Info info = (Info)mem.dequeFirst("incomingMessages");
+            if(info == null) break;
             String output = mem.GetShortMemory(Wish(mem.getShortLength()));
-            if (output != null)
+            if (output != null){
                 mem.addInfo(info, output);
+            }
             mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);
             Info response = Induction(info);
-            if (response == null)
+            if (response == null){
                 response = RandomSentence();
+            }
             if(response != null){
                 mem.addInfo(response, "outgoingMessages");
                 mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
@@ -69,7 +73,7 @@ public abstract class AIBaseLogic implements Runnable
 
     private Info Induction(Info info) // todo: this function is wrong
     {
-        List<Info> messages = mem.search(info.getPayload());
+        List<Info> messages = ((AIBaseMemory)mem).search(info.getPayload());
         int s = messages.size();
         if(s > 0){
             mem.addEmotion();
@@ -81,7 +85,7 @@ public abstract class AIBaseLogic implements Runnable
     
     private void Fuzzy(Info info)
     {
-    	double p = 0;
+        double p = 0;
         int l = mem.getShortLength();
     	for (int i = 0; i < l; i++)
     	{
@@ -99,8 +103,9 @@ public abstract class AIBaseLogic implements Runnable
     private Info RandomSentence()
     {
     	String info = mem.GetShortMemory(Wish(mem.getShortLength()));
-        if (info == null)
+        if (info == null){
             return Induction(new Info("longterm"));
+        }
         return new Info(info);
     }
     
@@ -109,11 +114,50 @@ public abstract class AIBaseLogic implements Runnable
         return ThreadLocalRandom.current().nextInt(0, length);
     }
     
+     public static BufferedImage Mat2BufferedImage(Mat mat) {    
+        byte[] data = new byte[mat.width() * mat.height() * (int)mat.elemSize()];    
+        int type;
+        mat.get(0, 0, data);    
+        switch (mat.channels()) {      
+            case 1:      
+                type = BufferedImage.TYPE_BYTE_GRAY;      
+            break;      
+            case 3:      
+                type = BufferedImage.TYPE_3BYTE_BGR;      
+            byte b;      
+                for(int i=0; i<data.length; i=i+3) {      
+                    b = data[i];      
+                    data[i] = data[i+2];      
+                    data[i+2] = b;      
+                }      
+            break;      
+            default:      
+                throw new IllegalStateException("Unsupported number of channels");    
+        }      
+        BufferedImage out = new BufferedImage(mat.width(), mat.height(), type);    
+        out.getRaster().setDataElements(0, 0, mat.width(), mat.height(), data);    
+        return out;    
+    }
+    
+public static String Image2Base64(BufferedImage image) {  
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();  
+        if (image != null) {  
+            try {  
+                ImageIO.write( image, "jpg", baos);  
+                return Base64.getEncoder().encodeToString(baos.toByteArray());  
+            } catch( IOException ex ) {  
+                Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        return null;  
+    }  
+
+    @Override
     public void ChangeShort()
     {
-        mem.search("longterm").forEach((_item) -> {
+        ((AIBaseMemory)mem).search("longterm").forEach((_item) -> {
             mem.SaveShort(_item.getPayload(), Wish(mem.getShortLength()));   
-            Wait(10*Math.pow(Math.E, mem.getEmotion()));
+            Wait(10 * Math.pow(Math.E, mem.getEmotion()));
         });
     }
 
@@ -136,8 +180,6 @@ public abstract class AIBaseLogic implements Runnable
             Wait(dt);
         }
     }
-    
-    abstract protected void Thread();
     
     abstract protected void Messages(Info info);
 }

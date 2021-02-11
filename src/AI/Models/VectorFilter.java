@@ -51,6 +51,7 @@ public class VectorFilter extends Vector<KalmanFilter>{
                 z.Filter(Z)
         );
     }
+    
     public void init(Vector3D vector, Vector3D gyro){
         vectorU = vector.getUnitVector();
         vectorV = vectorU.cross(gyro);
