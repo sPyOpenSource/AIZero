@@ -117,9 +117,6 @@ for (int i = 0; i < arr.getJSONArray(3).length(); i++)
             }
         };
         persistence.start();
-        Thread();
+        setup();
     }
-    
-    @Override
-    abstract protected void Thread();
 }

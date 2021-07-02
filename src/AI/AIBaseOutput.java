@@ -2,13 +2,7 @@ package AI;
 
 import AI.Models.Info;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.time.LocalDateTime;
-
 import java.util.ConcurrentModificationException;
-import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -96,11 +90,8 @@ public abstract class AIBaseOutput extends AIZeroOutput
         persistence.start();
         while(true){
             Send();
-            Thread();
+            loop();
             AIBaseLogic.Wait(dt);
         }
     }
-    
-    @Override
-    abstract protected void Thread();
 }

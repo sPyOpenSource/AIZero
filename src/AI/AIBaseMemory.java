@@ -3,6 +3,8 @@ package AI;
 import AI.Models.Computer;
 import AI.Models.Info;
 import AI.Models.WebsocketServer;
+import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_QUERY;
+import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_RESPONSE;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,11 +14,14 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.net.SocketException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
 import java.util.Iterator;
 import java.util.List;
@@ -30,6 +35,7 @@ import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.util.EntityUtils;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.jsoup.Connection;
@@ -60,6 +66,7 @@ public class AIBaseMemory extends AIZeroMemory
         super();
         try {
             socket = new DatagramSocket(9000); //todo: safety test
+            socket.setBroadcast(true);
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
@@ -69,6 +76,18 @@ public class AIBaseMemory extends AIZeroMemory
     public void addInfo(Info info, String key){
         if(info != null && key != null)
             search(key).add(info);
+    }
+    
+    public void broadcast(){
+        try {
+            byte[] sendData = new byte[1];
+            sendData[0] = BS_PACKET_REMOTE_GAME_QUERY;
+            
+            DatagramPacket sendPacket = new DatagramPacket(sendData, sendData.length, InetAddress.getByName("255.255.255.255"), 43210);
+            socket.send(sendPacket);
+        } catch (IOException ex) {
+            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }
     
     @Override
@@ -129,6 +148,19 @@ public class AIBaseMemory extends AIZeroMemory
             socket.receive(inPacket);
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        if (inPacket.getData().length > 1 &&
+                inPacket.getData()[0] == BS_PACKET_REMOTE_GAME_RESPONSE) {
+            // extract name
+            String s = new String(
+                    Arrays.copyOfRange(inPacket.getData(), 1, inPacket.getLength()));
+
+            // if this one isnt on our list, add it and
+            // inform the ui of its existence
+            addInfo(new Info(new Computer(inPacket.getSocketAddress())), s);
+
+            System.out.println(s);
+
         }
         String info = new String(buffer, 0, inPacket.getLength());
         System.out.println(inPacket.getSocketAddress());

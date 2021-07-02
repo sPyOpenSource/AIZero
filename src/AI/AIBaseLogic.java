@@ -67,7 +67,7 @@ public abstract class AIBaseLogic extends AIZeroLogic
                 mem.addInfo(response, "outgoingMessages");
                 mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
             }
-            Messages(info);
+            MessagesLogic(info);
         }
     }
 
@@ -176,10 +176,10 @@ public static String Image2Base64(BufferedImage image) {
         while(true){
             ProcessMessages();
             mem.CleanClients();
-            Thread();
+            loop();
             Wait(dt);
         }
     }
     
-    abstract protected void Messages(Info info);
+    abstract protected void MessagesLogic(Info info);
 }

@@ -26,7 +26,7 @@ public class JUnitTest extends TestCase{
     private final static AIBaseMemory MEMORY = new AIBaseMemory();
     
     public JUnitTest(){
-        System.load("/home/spy/Source/C/opencv/build/lib/libopencv_java412.so");
+        //System.load("/home/spy/Source/C/opencv/build/lib/libopencv_java412.so");
     }
 
     @Test

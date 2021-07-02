@@ -113,12 +113,12 @@ public class NeuralNetwork {
     }
     
     public void Print(){
-         //double cost = np.cross_entropy(m, Y, A2);
+        //double cost = np.cross_entropy(m, Y, A2);
         //costs.getData().add(new XYChart.Data(i, cost));
         
-            System.out.println("==============");
-            //System.out.print("Cost = " + cost);
-            System.out.println("Predictions = " + layer3.getNormalized().dump());
+        System.out.println("==============");
+        //System.out.print("Cost = " + cost);
+        System.out.println("Predictions = " + layer3.getNormalized().dump());
     }
     
     public static Mat sigmoid(Mat x){
