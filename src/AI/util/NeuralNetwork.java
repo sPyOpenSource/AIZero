@@ -1,8 +1,4 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
+
 package AI.util;
 
 import org.opencv.core.Mat;
@@ -82,7 +78,7 @@ public class NeuralNetwork {
         
         // Back Prop
         //LAYER3
-         Core.subtract(layer3.getNormalized(), Y.t(), layer3.getDZ());
+        Core.subtract(layer3.getNormalized(), Y.t(), layer3.getDZ());
         layer3.BackPropogation(layer2.getNormalized());
         
         //LAYER 2

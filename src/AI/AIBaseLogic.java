@@ -46,7 +46,7 @@ public abstract class AIBaseLogic extends AIZeroLogic
             } catch (InterruptedException e) {
                 Logger.getLogger(AIBaseLogic.class.getName()).log(Level.SEVERE, null, e);
             }
-        }	
+        }
     }
     
     private void ProcessMessages(){
@@ -55,7 +55,7 @@ public abstract class AIBaseLogic extends AIZeroLogic
             if(info == null) break;
             String output = mem.GetShortMemory(Wish(mem.getShortLength()));
             if (output != null){
-                mem.addInfo(info, output);
+                mem.add(info, output);
             }
             mem.SaveShort(info.getPayload(), Wish(mem.getShortLength()));
             Fuzzy(info);
@@ -64,7 +64,7 @@ public abstract class AIBaseLogic extends AIZeroLogic
                 response = RandomSentence();
             }
             if(response != null){
-                mem.addInfo(response, "outgoingMessages");
+                mem.add(response, "outgoingMessages");
                 mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
             }
             MessagesLogic(info);
@@ -94,7 +94,7 @@ public abstract class AIBaseLogic extends AIZeroLogic
     	}
     	if(p > percentage){
             mem.addEmotion();
-            mem.addInfo(info, "longterm");
+            mem.add(info, "longterm");
         } else {
             mem.minEmotion();
         }
@@ -121,42 +121,42 @@ public abstract class AIBaseLogic extends AIZeroLogic
         switch (mat.channels()) {      
             case 1:      
                 type = BufferedImage.TYPE_BYTE_GRAY;      
-            break;      
+                break;      
             case 3:      
                 type = BufferedImage.TYPE_3BYTE_BGR;      
-            byte b;      
+                byte b;      
                 for(int i=0; i<data.length; i=i+3) {      
                     b = data[i];      
                     data[i] = data[i+2];      
                     data[i+2] = b;      
                 }      
-            break;      
+                break;      
             default:      
                 throw new IllegalStateException("Unsupported number of channels");    
         }      
         BufferedImage out = new BufferedImage(mat.width(), mat.height(), type);    
         out.getRaster().setDataElements(0, 0, mat.width(), mat.height(), data);    
-        return out;    
+        return out;
     }
     
-public static String Image2Base64(BufferedImage image) {  
+    public static String Image2Base64(BufferedImage image) {  
         ByteArrayOutputStream baos = new ByteArrayOutputStream();  
         if (image != null) {  
             try {  
-                ImageIO.write( image, "jpg", baos);  
+                ImageIO.write(image, "jpg", baos);  
                 return Base64.getEncoder().encodeToString(baos.toByteArray());  
             } catch( IOException ex ) {  
                 Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
             }
         }
-        return null;  
+        return null;
     }  
 
     @Override
     public void ChangeShort()
     {
-        ((AIBaseMemory)mem).search("longterm").forEach((_item) -> {
-            mem.SaveShort(_item.getPayload(), Wish(mem.getShortLength()));   
+        ((AIBaseMemory)mem).search("longterm").forEach((item) -> {
+            mem.SaveShort(item.getPayload(), Wish(mem.getShortLength()));   
             Wait(10 * Math.pow(Math.E, mem.getEmotion()));
         });
     }

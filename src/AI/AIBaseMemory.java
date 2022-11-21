@@ -1,8 +1,8 @@
 package AI;
 
-import AI.Models.Computer;
+import AI.Models.Node;
 import AI.Models.Info;
-import AI.Models.WebsocketServer;
+import AI.util.WebsocketServer;
 import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_QUERY;
 import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_RESPONSE;
 
@@ -57,6 +57,7 @@ public class AIBaseMemory extends AIZeroMemory
     private HttpClient httpclient = HttpClientBuilder.create().build();
     private HttpHost target = new HttpHost("en.wikipedia.org", 443, "https");
     private Connection connection = Jsoup.connect(target.toURI());
+    
     /**
      * Constructor for objects of class AIMemory
      */
@@ -70,10 +71,10 @@ public class AIBaseMemory extends AIZeroMemory
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }
-       server = new WebsocketServer(9090); //todo: safety test
+        server = new WebsocketServer(9090); //todo: safety test
     }
     
-    public void addInfo(Info info, String key){
+    public void add(Info info, String key){
         if(info != null && key != null)
             search(key).add(info);
     }
@@ -93,7 +94,7 @@ public class AIBaseMemory extends AIZeroMemory
     @Override
     public Info dequeFirst(String key){
         List<Info> messages = search(key);
-        if (messages.size() > 0){
+        if (!messages.isEmpty()){
             return messages.remove(0);
         }
         return null;
@@ -106,7 +107,7 @@ public class AIBaseMemory extends AIZeroMemory
         if (length > 0){
             return messages.remove(length - 1);
         }
-        return null; 
+        return null;
     }
     
     @Override
@@ -148,18 +149,20 @@ public class AIBaseMemory extends AIZeroMemory
             socket.receive(inPacket);
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+            return;
         }
         if (inPacket.getData().length > 1 &&
                 inPacket.getData()[0] == BS_PACKET_REMOTE_GAME_RESPONSE) {
             // extract name
-            String s = new String(
-                    Arrays.copyOfRange(inPacket.getData(), 1, inPacket.getLength()));
+            String name = new String(
+                    Arrays.copyOfRange(inPacket.getData(), 1, inPacket.getLength())
+            );
 
             // if this one isnt on our list, add it and
             // inform the ui of its existence
-            addInfo(new Info(new Computer(inPacket.getSocketAddress())), s);
+            add(new Info(new Node(inPacket.getSocketAddress())), name);
 
-            System.out.println(s);
+            System.out.println(name);
 
         }
         String info = new String(buffer, 0, inPacket.getLength());
@@ -168,9 +171,9 @@ public class AIBaseMemory extends AIZeroMemory
         try {
             //DatagramSocket socket = new DatagramSocket(9040);
             //AIBaseLogic.Wait(5);
-             socket.send(inPacket);
-             AIBaseLogic.Wait(5);
-             this.socket.send(inPacket);
+            //socket.send(inPacket);
+            AIBaseLogic.Wait(5);
+            socket.send(inPacket);
         } catch (SocketException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IOException ex) {
@@ -178,23 +181,23 @@ public class AIBaseMemory extends AIZeroMemory
         }
        
         if("subscribe".equals(info)){
-            addInfo(new Info(new Computer(inPacket.getSocketAddress())), "networkClients");
+            add(new Info(new Node(inPacket.getSocketAddress())), "networkClients");
         } else {
-            addInfo(new Info(info), "incomingMessages");
+            add(new Info(info), "incomingMessages");
         }
     }
     
     @Override
     public void AddWebsocketClient(){
-        final Info info = new Info(new Computer(server.WaitOnConnection()));
-        addInfo(info, "networkClients");
+        final Info info = new Info(new Node(server.WaitOnConnection()));
+        add(info, "networkClients");
         Thread thread = new Thread(){
             @Override
             public void run(){
                 while(info.isOnline()){
                     String message = info.Receive();
                     if (message != null){
-                        addInfo(new Info(message), "incomingMessages");
+                        add(new Info(message), "incomingMessages");
                     }
                 }
             }
@@ -231,20 +234,20 @@ public class AIBaseMemory extends AIZeroMemory
             dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
         } catch (IOException | ClassNotFoundException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
-            ImportTxt(file);
+            ImportBackup(file);
         }
     }
     
     @Override
-    public void ImportTxt(String file){
+    public void ImportBackup(String file){
         try (BufferedReader memory = new BufferedReader(new FileReader(file + ".txt"))){
             String line;
             while((line = memory.readLine()) != null){
                 String[] pair = line.split("::");
                 if (pair.length == 2){
-                    addInfo(new Info(pair[1]), pair[0]);
+                    add(new Info(pair[1]), pair[0]);
                 } else {
-                    addInfo(new Info(""), pair[0]);
+                    add(new Info(""), pair[0]);
                 }
             }
         } catch (IOException ex) {
@@ -256,7 +259,7 @@ public class AIBaseMemory extends AIZeroMemory
         try {
             HttpEntity entity =  httpclient.execute(target, new HttpGet("/w/api.php?action=opensearch&search=" + item)).getEntity();
             if (entity != null) {
-        return new JSONObject("{\"result\":" + EntityUtils.toString(entity) + "}").getJSONArray("result");
+                return new JSONObject("{\"result\":" + EntityUtils.toString(entity) + "}").getJSONArray("result");
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);

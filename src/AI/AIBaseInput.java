@@ -1,4 +1,5 @@
 package AI;
+
 /**
  * This is the input class of AI.
  * 
@@ -6,9 +7,9 @@ package AI;
  * @version 1.0
  */
 
-import AI.Models.Computer;
+import AI.Models.Node;
 import AI.Models.Info;
-import AI.Models.WebsocketServer;
+import AI.util.WebsocketServer;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -35,36 +36,35 @@ public abstract class AIBaseInput extends AIZeroInput
     {
         super(mem);
         try {
-      JSONArray arr = mem.Wikipedia("AI");
-for (int i = 0; i < arr.getJSONArray(3).length(); i++)
-{
-    System.out.println(arr.getJSONArray(3).get(i));
-}
-    } catch (ParseException ex) {
-        Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
-    }
+            JSONArray arr = mem.Wikipedia("AI");
+            for (int i = 0; i < arr.getJSONArray(3).length(); i++)
+            {
+                System.out.println(arr.getJSONArray(3).get(i));
+            }
+        } catch (ParseException ex) {
+            Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
+        }
     }
     
- WebsocketServer server = new WebsocketServer(8090);
+    private final WebsocketServer server = new WebsocketServer(8090);
+    
     protected void getImageFromWebcam(VideoCapture cap, String name){
         Mat image = new Mat();
-        Info client = new Info(new Computer(server.WaitOnConnection()));
+        Info client = new Info(new Node(server.WaitOnConnection()));
         while(true){
-        cap.read(image);
-        if(!image.empty()){
-            //mem.addInfo(new Info(image), name);
-               client.send(new Info(AIBaseLogic.Image2Base64(AIBaseLogic.Mat2BufferedImage(image))));
+            cap.read(image);
+            if(!image.empty()){
+                //mem.addInfo(new Info(image), name);
+                client.send(new Info(AIBaseLogic.Image2Base64(AIBaseLogic.Mat2BufferedImage(image))));
             }
         }
     }
     
-    private void ImportMemoryTxt(){
-        try {
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
-                String memory = log.readLine();
-                if(memory != null){
-                    mem.ImportTxt(mem.getLogPath() + memory);
-                }
+    private void ImportBackupMemory(){
+        try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
+            String memory = log.readLine();
+            if(memory != null){
+                mem.ImportBackup(mem.getLogPath() + memory);
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
@@ -72,16 +72,14 @@ for (int i = 0; i < arr.getJSONArray(3).length(); i++)
     }
     
     private void ImportMemory(){
-        try {
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
-                String memory = log.readLine();
-                if(memory != null){
-                    mem.Import(mem.getLogPath() + memory);
-                }
+        try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "log.txt"))){
+            String memory = log.readLine();
+            if(memory != null){
+                mem.Import(mem.getLogPath() + memory);
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseInput.class.getName()).log(Level.SEVERE, null, ex);
-            ImportMemoryTxt();
+            ImportBackupMemory();
         }
     }
 

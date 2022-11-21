@@ -9,7 +9,7 @@ import org.opencv.videoio.VideoCapture;
  */
 public class Info extends InfoZero {
     private final Mat image;
-    private final Computer computer;
+    private final Node computer;
     private final VideoCapture cap;
     
     public Info(VideoCapture cap){
@@ -33,7 +33,7 @@ public class Info extends InfoZero {
         cap = null;
     }
     
-    public Info(Computer computer){
+    public Info(Node computer){
         super(null);
         this.computer = computer;
         //computer.start();

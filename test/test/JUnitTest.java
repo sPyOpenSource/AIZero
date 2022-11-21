@@ -3,8 +3,8 @@ package test;
 import AI.AIBaseMemory;
 import AI.Models.Vector3D;
 import AI.Models.Info;
-import AI.Models.Computer;
-import AI.Models.VectorFilter;
+import AI.Models.Node;
+import AI.util.VectorFilter;
 import AI.Models.VectorMat;
 import AI.util.KalmanFilter;
 import AI.util.NeuralNetwork;
@@ -32,21 +32,21 @@ public class JUnitTest extends TestCase{
     @Test
     public void testIncomingMessages(){
         System.out.println("* JUnitTest: memoryTestIncomingMessages()");
-        MEMORY.addInfo(new Info("configure:test"), "incomingMessages");
+        MEMORY.add(new Info("configure:test"), "incomingMessages");
         assertEquals("configure:test", MEMORY.dequeFirst("incomingMessages").getPayload());
     }
     
     @Test
     public void testOutgoingMessages2ArduinoDequeLast(){
         System.out.println("* JUnitTest: memoryTestOutgoingMessages2ArduinoDequeLast()");
-        MEMORY.addInfo(new Info("test1"), "outgoingMessages2Arduino");
+        MEMORY.add(new Info("test1"), "outgoingMessages2Arduino");
         assertEquals("test1", MEMORY.dequeLast("outgoingMessages2Arduino").getPayload());
     }
     
     @Test
     public void testConfiguresGetLast(){
         System.out.println("* JUnitTest: memoryTestConfiguresGetLast()");
-        MEMORY.addInfo(new Info("test2"), "configures");
+        MEMORY.add(new Info("test2"), "configures");
         assertEquals("test2", MEMORY.dequeLast("configures").getPayload());
     }
     
@@ -72,7 +72,7 @@ public class JUnitTest extends TestCase{
     
     @Test
     public void testComputer(){
-        Computer COMPUTER = new Computer(new Socket());
+        Node COMPUTER = new Node(new Socket());
         System.out.println("* JUnitTest: testComputer()");
         
         String test = COMPUTER.getInput();
@@ -86,8 +86,8 @@ public class JUnitTest extends TestCase{
         VectorFilter filter = new VectorFilter(10, 10, 0.0001, 0.1, 0.02);
         filter.init(new Vector3D(0.0, 0.0, 0.0),new Vector3D(0.0, 0.0, 0.0));
         VectorMat X = filter.Filter(new Vector3D(0.0, 0.0, 0.0),new Vector3D(0.0, 0.0, 0.0));
-        assertEquals(X.getX(0).Compare(new Vector3D(0.0, 0.0, 0.0)),true);
-        assertEquals(X.getX(1).Compare(new Vector3D(0.0, 0.0, 0.0)),true);
+        assertEquals(X.getVector(0).Compare(new Vector3D(0.0, 0.0, 0.0)),true);
+        assertEquals(X.getVector(1).Compare(new Vector3D(0.0, 0.0, 0.0)),true);
     }
     
     @Test
@@ -96,8 +96,8 @@ public class JUnitTest extends TestCase{
         VectorFilter filter = new VectorFilter(10, 10, 0.0001, 0.1, 0.02);
         filter.init(new Vector3D(1.0, 100.0, 0.001),new Vector3D(0.0, 0.0, 0.0));
         VectorMat X = filter.Filter(new Vector3D(1.0, 1.0, 1.0), new Vector3D(1.0, 1.0, 1.0));
-        assertEquals(X.getX(0).Compare(new Vector3D(0.00999950003699695, 0.999950003699695, 9.99950003699695E-6)), true);
-        assertEquals(X.getX(1).Compare(new Vector3D(0.0, 0.0, 0.0)), true);
+        assertEquals(X.getVector(0).Compare(new Vector3D(0.00999950003699695, 0.999950003699695, 9.99950003699695E-6)), true);
+        assertEquals(X.getVector(1).Compare(new Vector3D(0.0, 0.0, 0.0)), true);
     }
     
     @Test

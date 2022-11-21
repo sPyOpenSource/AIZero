@@ -51,10 +51,10 @@ public class KalmanFilter
     	Mat S0 = new Mat();
     	Mat S1 = new Mat();
     	Mat S2 = new Mat();
-    	gemm(P,        H.t(), 1, new Mat(), 0, S1);
-    	gemm(H,           S1, 1,         R, 1, S0);
+    	gemm(    P,    H.t(), 1, new Mat(), 0, S1);
+    	gemm(    H,       S1, 1,         R, 1, S0);
         gemm(H.t(), S0.inv(), 1, new Mat(), 0, S2);
-        gemm(P,           S2, 1, new Mat(), 0,  K);
+        gemm(    P,       S2, 1, new Mat(), 0,  K);
     }
     
     private void UpdateEstimate(Mat Z)

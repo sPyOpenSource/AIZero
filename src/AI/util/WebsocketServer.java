@@ -1,4 +1,4 @@
-package AI.Models;
+package AI.util;
 
 import java.io.IOException;
 import java.io.InputStream;
