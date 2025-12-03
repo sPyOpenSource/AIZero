@@ -1,14 +1,14 @@
 
 package test;
 
-import AI.AIBaseMemory;
+import AIBase.AIBaseMemory;
 import AI.Models.Vector3D;
-import AI.Models.Info;
-import AI.Models.Node;
-import AI.util.VectorFilter;
-import AI.Models.VectorMat;
-import AI.util.KalmanFilter;
-import AI.util.NeuralNetwork;
+import AIBase.Models.Info;
+import AIBase.Models.Node;
+import AIBase.util.VectorFilter;
+import AIBase.Models.VectorMat;
+import AIBase.util.KalmanFilter;
+import AIBase.util.NeuralNetwork;
 
 import org.junit.Test;
 import org.opencv.core.CvType;
@@ -154,16 +154,16 @@ public class JUnitTest extends TestCase{
     }
     
     @Test
-     public void testNeuralNetwork() {    
-         System.out.println("* JUnitTest: testNeuralNetwork()");
-         int length = 4;
+    public void testNeuralNetwork() {    
+        System.out.println("* JUnitTest: testNeuralNetwork()");
+        int length = 4;
 
         Mat X = new Mat(length, 2, CvType.CV_64F);
         Mat Y = new Mat(length, 1, CvType.CV_64F);
         
         int nodes = 4;
         
-         NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, length);
+        NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, length);
 
         for (int i = 0; i < 100000; i++) {
             X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);

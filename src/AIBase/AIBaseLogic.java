@@ -1,7 +1,8 @@
 
-package AI;
+package AIBase;
 
-import AI.Models.Info;
+import AI.AIZeroLogic;
+import AIBase.Models.Info;
 import javax.imageio.ImageIO;
 import org.opencv.core.Mat;
 

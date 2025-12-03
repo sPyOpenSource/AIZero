@@ -1,5 +1,5 @@
 
-package AI.util;
+package AIBase.util;
 
 import java.io.IOException;
 import java.io.InputStream;

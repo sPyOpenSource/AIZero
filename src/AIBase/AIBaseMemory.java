@@ -1,11 +1,12 @@
 
-package AI;
+package AIBase;
 
-import AI.Models.Node;
-import AI.Models.Info;
-import AI.util.WebsocketServer;
-import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_QUERY;
-import static AI.util.RemoteClass.BS_PACKET_REMOTE_GAME_RESPONSE;
+import AI.AIZeroMemory;
+import AIBase.Models.Node;
+import AIBase.Models.Info;
+import AIBase.util.WebsocketServer;
+import static AIBase.util.RemoteClass.BS_PACKET_REMOTE_GAME_QUERY;
+import static AIBase.util.RemoteClass.BS_PACKET_REMOTE_GAME_RESPONSE;
 
 import java.io.BufferedReader;
 import java.io.File;

@@ -1,5 +1,5 @@
 
-package AI.util;
+package AIBase.util;
 
 import org.opencv.core.Mat;
 import org.opencv.core.Core;

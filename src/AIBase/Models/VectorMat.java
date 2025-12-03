@@ -1,6 +1,8 @@
 
-package AI.Models;
+package AIBase.Models;
 
+import AI.Models.Vector;
+import AI.Models.Vector3D;
 import org.opencv.core.Mat;
 
 /**

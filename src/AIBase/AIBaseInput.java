@@ -1,5 +1,5 @@
 
-package AI;
+package AIBase;
 
 /**
  * This is the input class of AI.
@@ -8,9 +8,10 @@ package AI;
  * @version 1.0
  */
 
-import AI.Models.Node;
-import AI.Models.Info;
-import AI.util.WebsocketServer;
+import AI.AIZeroInput;
+import AIBase.Models.Node;
+import AIBase.Models.Info;
+import AIBase.util.WebsocketServer;
 
 import java.io.BufferedReader;
 import java.io.FileReader;

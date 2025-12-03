@@ -15,9 +15,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package AI.Models;
+package AIBase.Models;
 
-import AI.util.WebsocketServer;
+import AIBase.util.WebsocketServer;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;

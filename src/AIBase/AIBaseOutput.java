@@ -1,7 +1,8 @@
 
-package AI;
+package AIBase;
 
-import AI.Models.Info;
+import AI.AIZeroOutput;
+import AIBase.Models.Info;
 
 import java.util.ConcurrentModificationException;
 import java.util.Iterator;

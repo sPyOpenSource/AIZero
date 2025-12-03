@@ -15,11 +15,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-package AI.util;
+package AIBase.util;
 
 import AI.Models.Vector;
 import AI.Models.Vector3D;
-import AI.Models.VectorMat;
+import AIBase.Models.VectorMat;
 import org.opencv.core.Mat;
 import org.opencv.core.CvType;
 

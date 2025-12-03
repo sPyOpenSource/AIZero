@@ -1,6 +1,7 @@
 
-package AI.Models;
+package AIBase.Models;
 
+import AI.Models.InfoZero;
 import org.opencv.core.Mat;
 import org.opencv.videoio.VideoCapture;
 
