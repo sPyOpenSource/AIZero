@@ -163,7 +163,7 @@ public class JUnitTest extends TestCase{
         
         int nodes = 4;
         
-        NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, length);
+        NeuralNetwork neuralNetwork = new NeuralNetwork(nodes, length, 3);
 
         for (int i = 0; i < 100000; i++) {
             X.put(0, 0, 0d, 0d, 0d, 1d, 0d, 0d, 1d, 1d);

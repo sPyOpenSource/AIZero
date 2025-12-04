@@ -66,8 +66,23 @@ public abstract class AIBaseLogic extends AIZeroLogic
                 response = RandomSentence();
             }
             if(response != null){
-                mem.add(response, "outgoingMessages");
-                mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
+                String res = response.getPayload();
+                if(response.getPayload().endsWith(".")){
+                    mem.add(response, "outgoingMessages");
+                    mem.SaveShort(response.getPayload(), Wish(mem.getShortLength()));
+                } else {
+                    response = Induction(response);
+                    while(true){
+                        res += response.getPayload();
+                        if(res.endsWith(".")){
+                            mem.add(new Info(res), "outgogingMessages");
+                            mem.SaveShort(res, Wish(mem.getShortLength()));
+                            break;
+                        } else {
+                            response = Induction(response);
+                        }
+                    }
+                }
             }
             MessagesLogic(info);
         }

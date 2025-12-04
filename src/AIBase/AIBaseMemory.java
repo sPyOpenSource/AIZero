@@ -77,8 +77,22 @@ public class AIBaseMemory extends AIZeroMemory
     }
     
     public void add(Info info, String key){
-        if(info != null && key != null)
+        String[] tokens = key.split(" ");
+        if (tokens.length > 1) {
+          for(int i = 1; i < tokens.length; i++){
+              add(new Info(tokens[i]), tokens[i-1]);
+          }
+        }
+        key = tokens[-1];
+        tokens = info.getPayload().split(" ");
+        if(tokens.length > 1){
+            for (String token : tokens) {
+                add(new Info(token), key);
+                key = token;
+            }
+        } else {
             search(key).add(info);
+        }
     }
     
     public void broadcast(){
