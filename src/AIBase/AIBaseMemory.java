@@ -14,6 +14,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 
@@ -21,6 +22,8 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketException;
+import java.net.URL;
+import java.net.HttpURLConnection;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,17 +33,9 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpHost;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.HttpClientBuilder;
-import org.apache.http.util.EntityUtils;
+import java.util.stream.Collectors;
 
 import org.json.JSONArray;
-import org.json.JSONObject;
-import org.jsoup.Connection;
 import org.jsoup.Jsoup;
 import org.jsoup.select.Elements;
  
@@ -56,9 +51,7 @@ public class AIBaseMemory extends AIZeroMemory
     private ConcurrentHashMap<String, List<Info>> dict = new ConcurrentHashMap<>();
     private DatagramSocket socket;
     private final WebsocketServer server;
-    private HttpClient httpclient = HttpClientBuilder.create().build();
-    private HttpHost target = new HttpHost("en.wikipedia.org", 443, "https");
-    private Connection connection = Jsoup.connect(target.toURI());
+    private String target = "https://en.wikipedia.org";
     
     /**
      * Constructor for objects of class AIMemory
@@ -273,9 +266,23 @@ public class AIBaseMemory extends AIZeroMemory
     
     public JSONArray Wikipedia(String item){
         try {
-            HttpEntity entity =  httpclient.execute(target, new HttpGet("/w/api.php?action=opensearch&search=" + item)).getEntity();
-            if (entity != null) {
-                return new JSONObject("{\"result\":" + EntityUtils.toString(entity) + "}").getJSONArray("result");
+            URL entity =  new URL(target + "/w/api.php?action=opensearch&search=" + item);
+            HttpURLConnection connection = (HttpURLConnection) entity.openConnection();
+            // 3. Configure the connection (optional: set method)
+            //connection.setRequestMethod("GET"); 
+            
+            // 4. Set the header(s)
+            // The setRequestProperty method is used to set a general request property (header)
+            connection.addRequestProperty("User-Agent", "Mozilla/5.0");
+            //connection.setRequestProperty("Accept", "application/json");
+            int responseCode = connection.getResponseCode();
+            //System.out.println("Response Code: " + responseCode);
+            if (responseCode == HttpURLConnection.HTTP_OK) {
+                BufferedReader in = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                String response = in.lines().collect(Collectors.joining());
+                in.close();
+                //System.out.println(response);
+                return new JSONArray(response);
             }
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
@@ -285,7 +292,7 @@ public class AIBaseMemory extends AIZeroMemory
     
     public Elements getHeadlines(){
         try {
-            return connection.get().select("#mp-itn b a");
+            return Jsoup.connect(target).get().select("#mp-itn b a");
         } catch (IOException ex) {
             Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
         }

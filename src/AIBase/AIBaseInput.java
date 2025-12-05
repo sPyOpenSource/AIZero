@@ -112,7 +112,7 @@ public abstract class AIBaseInput extends AIZeroInput
                     ((AIBaseMemory)mem).getHeadlines().forEach((headline) -> {
                         System.out.println(headline.attr("title") + " - " + headline.absUrl("href"));
                     });
-                        AIBaseLogic.Wait(24 * 60 * 60);
+                    AIBaseLogic.Wait(24 * 60 * 60);
                 }
             }
         };
