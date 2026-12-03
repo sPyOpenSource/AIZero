@@ -3,8 +3,11 @@ package AI;
 
 import AI.Models.InfoZero;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.ObjectInputStream;
 
 import java.net.DatagramPacket;
 import java.util.ArrayList;
@@ -176,13 +179,13 @@ public abstract class AIZeroMemory
     }
     
     public void Import(String file){
-        /*try {
+        try {
             ObjectInputStream memory = new ObjectInputStream(new FileInputStream(new File(file + ".dict")));
-            dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
-        } catch (IOException | ClassNotFoundException ex){
-            Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
-            ImportTxt(file);
-        }*/
+            //dict = (ConcurrentHashMap<String, List<Info>>) memory.readObject();
+        } catch (IOException ex){
+            //Logger.getLogger(AIBaseMemory.class.getName()).log(Level.SEVERE, null, ex);
+            //ImportTxt(file);
+        }
     }
     
     public void ImportBackup(String file){
