@@ -18,6 +18,9 @@ public class IRQHandler implements FirstLevelIrqHandler {
 
     @Override
     public void interrupt() {
+        if (irq < 0 || irq >= AIZeroLogic.handlers.length){
+            return;
+        }
         //System.out.println(irq);
         for(FirstLevelIrqHandler handler:AIZeroLogic.handlers[irq]){
             if(handler != null)
@@ -26,6 +29,9 @@ public class IRQHandler implements FirstLevelIrqHandler {
     }
 
     public static boolean first(int irq){
+        if (irq < 0 || irq >= AIZeroLogic.handlers.length){
+            return false;
+        }
         return AIZeroLogic.handlers[irq][1] == null;
     }
     
