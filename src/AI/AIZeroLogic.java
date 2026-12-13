@@ -16,7 +16,7 @@ public abstract class AIZeroLogic extends Thread
     protected final AIZeroMemory mem;
     protected final double dt = 0.02; // in seconds
     protected final double percentage = 0.5;
-    public static final FirstLevelIrqHandler[][] handlers = new FirstLevelIrqHandler[15][5];
+    public static final FirstLevelIrqHandler[][] handlers = new FirstLevelIrqHandler[16][5];
 
     /**
      * Constructor for objects of class AILogic
@@ -184,6 +184,10 @@ public abstract class AIZeroLogic extends Thread
     }
     
     public static void createIRQ(int irqnr, FirstLevelIrqHandler handler){
+        if (irqnr < 0 || irqnr >= handlers.length){
+            System.out.println("AIZeroLogic: invalid IRQ number " + irqnr + ", createIRQ ignored");
+            return;
+        }
         for(int i = 0; i < handlers[irqnr].length; i++){
             if (handlers[irqnr][i] == null){
                 handlers[irqnr][i] = handler;
