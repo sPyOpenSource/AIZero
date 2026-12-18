@@ -10,7 +10,7 @@ import AIBase.util.MotionDetection;
 import robot.util.PointCloud;
 import AIBase.util.VectorFilter;
 
-import ecm.PrimeTest.LucasLehmer;
+import math.primality.LucasLehmer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
