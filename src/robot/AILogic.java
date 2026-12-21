@@ -3,13 +3,13 @@ package robot;
 
 import AIBase.AIBaseLogic;
 import AIBase.Models.Info;
-import AI.Models.Vector3D;
 import AIBase.AIBaseMemory;
 import AIBase.Models.VectorMat;
 import AIBase.util.MotionDetection;
-import robot.util.PointCloud;
 import AIBase.util.VectorFilter;
 
+import AI.Models.Vector3D;
+import robot.util.PointCloud;
 import math.primality.LucasLehmer;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
