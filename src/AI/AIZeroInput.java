@@ -32,7 +32,7 @@ public abstract class AIZeroInput extends Thread
     
     private void ImportBackupMemory(){
         try {
-            BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "LOG.TXT"));
+            BufferedReader log = new BufferedReader(new FileReader(/*mem.getLogPath() + */"LOG.TXT"));
             String memory = log.readLine();
             /*if(memory != null)
                 mem.ImportTxt(mem.getLogPath() + memory);*/
