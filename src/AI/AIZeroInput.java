@@ -57,7 +57,7 @@ public abstract class AIZeroInput extends Thread
 
     @Override
     public void run() {
-        //ImportMemory();
+        ImportMemory();
         /*Thread ReceiveFromNetwork = new Thread(){
             @Override
             public void run(){

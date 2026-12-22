@@ -232,9 +232,9 @@ public abstract class AIZeroLogic extends Thread
         }
         mem.minEmotion();
         return null;
-    }
+    }*/
     
-    private void Fuzzy(Info info)
+    /*private void Fuzzy(Info info)
     {
     	double p = 0;
         int l = mem.getShortLength();
