@@ -16,7 +16,11 @@ public abstract class AIZeroLogic extends Thread
     protected final AIZeroMemory mem;
     protected final double dt = 0.02; // in seconds
     protected final double percentage = 0.5;
-    public static final FirstLevelIrqHandler[][] handlers = new FirstLevelIrqHandler[16][5];
+    /**
+     * By interrupt line. A laptop can have eight USB controllers, sound and network at one line; a
+     * device without a place here would keep the line active, and the interrupt never ends.
+     */
+    public static final FirstLevelIrqHandler[][] handlers = new FirstLevelIrqHandler[16][16];
 
     /**
      * Constructor for objects of class AILogic
@@ -191,9 +195,10 @@ public abstract class AIZeroLogic extends Thread
         for(int i = 0; i < handlers[irqnr].length; i++){
             if (handlers[irqnr][i] == null){
                 handlers[irqnr][i] = handler;
-                break;
+                return;
             }
         }
+        System.out.println("AIZeroLogic: too many devices at IRQ " + irqnr);
     }
     
     /*private void ProcessMessages(){
