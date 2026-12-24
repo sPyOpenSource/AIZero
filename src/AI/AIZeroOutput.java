@@ -1,6 +1,8 @@
 
 package AI;
 
+import java.time.LocalDateTime;
+
 /**
  * This is the output of AI.
  * 
@@ -37,7 +39,7 @@ public abstract class AIZeroOutput extends Thread
     }
     
     private void SaveMemory(){
-        //String filename = String.format("%s", LocalDateTime.now());
+        String filename = String.format("%s", LocalDateTime.now());
         /*try {
             try (BufferedWriter log = new BufferedWriter(new FileWriter(mem.getLogPath() + "log.txt"))) {
                 log.write(filename + "\n");

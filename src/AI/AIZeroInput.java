@@ -44,7 +44,7 @@ public abstract class AIZeroInput extends Thread
     private void ImportMemory(){
         try {
             String memory;
-            try (BufferedReader log = new BufferedReader(new FileReader(mem.getLogPath() + "LOG.TXT"))) {
+            try (BufferedReader log = new BufferedReader(new FileReader(/*mem.getLogPath() + */"LOG.TXT"))) {
                 memory = log.readLine();
             }
             if(memory != null)
